@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Risk quantification{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div><h1 class="text-2xl font-semibold">Cyber risk quantification</h1><p class="text-sm text-slate-500">Monte Carlo estimates of annual loss (FAIR-style frequency × magnitude). Results are recomputed from the inputs each time.</p></div>
+  {% if can_edit %}<a class="btn btn-primary" href="{% url 'quant:create' %}">New scenario</a>{% endif %}
+</div>
+{% if totals %}<div class="mb-4 flex flex-wrap gap-4">{% for cur, total in totals %}<div class="card p-4"><div class="text-xs uppercase tracking-wide text-slate-500">Expected annual loss · {{ cur }}</div><div class="mt-1 text-2xl font-semibold">{{ total|money }}</div><div class="text-xs text-slate-500">sum of scenario means</div></div>{% endfor %}</div>{% endif %}
+<div class="card overflow-x-auto"><table class="data-table">
+  <thead><tr><th scope="col">Scenario</th><th scope="col">Events / year</th><th scope="col">Expected annual loss</th><th scope="col">1-in-10 year</th><th scope="col">1-in-100 year</th><th scope="col">Chance of any loss</th></tr></thead>
+  <tbody class="divide-y divide-slate-100">{% for s, r in rows %}<tr>
+    <td><a class="font-mono text-xs text-brand-700 hover:underline" href="{% url 'quant:detail' s.ref %}">{{ s.ref }}</a> <span class="font-medium">{{ s.name }}</span>{% if s.risk %}<div class="text-xs text-slate-500">{{ s.risk.ref }} {{ s.risk.title|truncatechars:50 }}</div>{% endif %}</td>
+    <td>{{ r.expected_events|floatformat:2 }}</td><td class="font-medium">{{ s.currency }} {{ r.ale|money }}</td>
+    <td>{{ s.currency }} {{ r.p90|money }}</td><td>{{ s.currency }} {{ r.p99|money }}</td><td>{{ r.p_any_loss|pct }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-slate-500">No scenarios yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

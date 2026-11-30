@@ -14,6 +14,8 @@ from threatledger.work.notify import unread_count
 NAV_ITEMS: list[tuple[str, str, Cap, str]] = [
     ("Dashboard", "core:home", Cap.VIEW_DASHBOARD, "home"),
     ("Risk register", "risks:list", Cap.VIEW_RISKS, "list"),
+    ("Quantification", "quant:list", Cap.VIEW_RISKS, "calculator"),
+    ("EBIOS RM", "ebios:list", Cap.VIEW_RISKS, "layers"),
     ("Controls", "controls:list", Cap.VIEW_CONTROLS, "shield"),
     ("Compliance", "frameworks:list", Cap.VIEW_FRAMEWORKS, "check"),
     ("Audits", "audits:list", Cap.VIEW_AUDITS, "clipboard"),

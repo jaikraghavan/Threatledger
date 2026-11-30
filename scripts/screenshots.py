@@ -39,6 +39,8 @@ PAGES = [
     ("incident", "/incidents/INC-0001/"),
     ("privacy", "/privacy/"),
     ("continuity", "/continuity/BP-0001/"),
+    ("quantification", "/quant/QS-0001/"),
+    ("ebios", "/ebios/EB-0001/"),
 ]
 # Visited for the console/CSP check only (no screenshot).
 CHECK_ONLY = [
@@ -71,6 +73,10 @@ CHECK_ONLY = [
     "/continuity/",
     "/continuity/BP-0001/impacts/",
     "/continuity/BP-0004/edit/",
+    "/quant/",
+    "/quant/new/",
+    "/ebios/",
+    "/ebios/EB-0001/edit/",
 ]
 
 

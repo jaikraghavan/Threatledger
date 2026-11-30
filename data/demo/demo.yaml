@@ -848,3 +848,45 @@ processes:
     rpo: 24
     assets: [HR & payroll platform]
     impacts: {legal: [0, 1, 2, 3, 4], operational: [0, 1, 1, 2, 3]}
+
+# Phase 13 quantification and EBIOS RM.
+quant:
+  - name: Ransomware halts warehouses and finance
+    preset: ransomware
+    risk: R-0001
+    rationale: Sector incident data and our 2025 tabletop; loss includes 5 days of lost dispatch.
+    treatments:
+      - [Immutable offline backups (tested quarterly), CTL-BACKUP, 40000, 0, 60]
+      - [EDR on all servers and laptops, CTL-EDR, 120000, 50, 20]
+  - name: Supplier payment fraud (BEC)
+    preset: bec
+    risk: R-0002
+    treatments:
+      - [Call-back verification of bank detail changes, "", 15000, 70, 0]
+  - name: Customer data breach
+    preset: data_breach
+ebios:
+  name: Payments and fulfilment platform
+  scope: Card payments, order fulfilment and the partners that run them; 12-month horizon.
+  baseline: [ISO27001-2022, CIS-V8]
+  values:
+    - [Order fulfilment, Order fulfilment and dispatch]
+    - [Customer payments, Payments and refunds]
+  feared:
+    - [Order fulfilment, Dispatch stopped for more than a day, 4]
+    - [Customer payments, Card data stolen, 4]
+    - [Customer payments, Refunds delayed a week, 2]
+  origins:
+    - [crime, Extortion through ransomware, 4, 4, 4, G0034]
+    - [crime, Theft of card data for resale, 3, 3, 3, ""]
+    - [insider, Revenge after dismissal, 2, 1, 1, ""]
+  stakeholders:
+    - [Nimbus Cloud Services, provider, 4, 4, 3, 3]
+    - [Kestrel Logistics Software, provider, 3, 3, 2, 2]
+    - [Brightdesk Support, provider, 2, 2, 2, 3]
+  strategic:
+    - [Ransomware via logistics software provider, "Extortion through ransomware", "Compromise Kestrel's support access, pivot into the WMS and encrypt warehouse systems.", ["Dispatch stopped for more than a day"], [Kestrel Logistics Software]]
+    - [Card skimming on the customer portal, "Theft of card data for resale", "Inject a skimmer into the portal's checkout through a vulnerable dependency.", ["Card data stolen"], []]
+  operational:
+    - [Remote support session hijack then encryption, Ransomware via logistics software provider, 3, [T1133, T1078, T1021, T1486], reduce, [CTL-MFA, CTL-BACKUP, CTL-EDR], 2]
+    - [Web skimmer injected through a dependency, Card skimming on the customer portal, 2, [T1190, T1195], reduce, [CTL-PATCH], 1]

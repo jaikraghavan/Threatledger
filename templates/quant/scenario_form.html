@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{% if s %}Edit {{ s.ref }}{% else %}New scenario{% endif %}{% endblock %}
+{% block content %}
+<nav class="mb-3 text-sm text-slate-500" aria-label="Breadcrumb"><a class="hover:underline" href="{% url 'quant:list' %}">Quantification</a>{% if s %} / <a class="hover:underline" href="{% url 'quant:detail' s.ref %}">{{ s.ref }}</a>{% endif %}</nav>
+<h1 class="mb-4 text-2xl font-semibold">{% if s %}Edit {{ s.name }}{% else %}New loss scenario{% endif %}</h1>
+<form method="post" class="card grid max-w-4xl gap-4 p-5 sm:grid-cols-3" novalidate>{% csrf_token %}
+  <div class="sm:col-span-3">{% include "partials/_form_errors.html" %}</div>
+  {% if form.preset %}<div class="flex items-end gap-2 sm:col-span-3"><div class="flex-1">{% include "partials/_field.html" with field=form.preset %}</div><button class="btn btn-secondary" type="submit" name="apply" value="1">Use preset</button></div>{% endif %}
+  {% include "partials/_field.html" with field=form.name class="sm:col-span-2" %}{% include "partials/_field.html" with field=form.risk %}
+  <fieldset class="grid gap-4 sm:col-span-3 sm:grid-cols-3"><legend class="label">How often per year? (PERT range)</legend>{% include "partials/_field.html" with field=form.freq_low %}{% include "partials/_field.html" with field=form.freq_mode %}{% include "partials/_field.html" with field=form.freq_high %}</fieldset>
+  <fieldset class="grid gap-4 sm:col-span-3 sm:grid-cols-3"><legend class="label">How much each time?</legend>{% include "partials/_field.html" with field=form.loss_low %}{% include "partials/_field.html" with field=form.loss_mode %}{% include "partials/_field.html" with field=form.loss_high %}</fieldset>
+  {% include "partials/_field.html" with field=form.currency %}{% include "partials/_field.html" with field=form.iterations %}<div></div>
+  {% include "partials/_field.html" with field=form.description class="sm:col-span-3" %}{% include "partials/_field.html" with field=form.rationale class="sm:col-span-3" %}
+  <div class="flex gap-2 sm:col-span-3"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% if s %}{% url 'quant:detail' s.ref %}{% else %}{% url 'quant:list' %}{% endif %}">Cancel</a></div>
+</form>
+{% endblock %}

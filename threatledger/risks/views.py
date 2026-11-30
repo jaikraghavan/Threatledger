@@ -126,9 +126,17 @@ class RiskDetailView(AccessControlMixin, DetailView):
         ctx.update(_panel_context(self.request, risk))
         ctx["matrix"] = _matrix(self.request)
         ctx["history"] = risk.score_history.select_related("changed_by")[:20]
+        from django.utils import timezone
+
         from threatledger.reporting.services import risk_score_series
 
-        ctx["score_series"] = risk_score_series(risk)
+        from .trajectory import for_risk
+
+        traj = for_risk(risk, ctx["matrix"].size, timezone.localdate())
+        ctx["trajectory"] = traj
+        if traj.projected is not None:
+            ctx["projected_band"] = ctx["matrix"].band(round(traj.projected))
+        ctx["score_series"] = risk_score_series(risk, traj)
         ctx["acceptances"] = risk.acceptances.select_related("requested_by", "decided_by")
         ctx["can_request_acceptance"] = (
             ctx["can_edit"]

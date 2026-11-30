@@ -580,7 +580,7 @@ Each phase is one release with the same rules as Phases 1–7: tests and linters
 - Dependencies on assets and vendors.
 - Links to risks and the action plan.
 
-**Phase 13: Advanced risk methods**
+**Phase 13: Advanced risk methods** ✅ done
 - *EBIOS RM:* all five workshops, with export.
 - *Cyber risk quantification:* FAIR-style Monte Carlo with distribution presets and
   loss-exceedance curves, comparing several treatment hypotheses. Pure-Python stdlib, no numpy.

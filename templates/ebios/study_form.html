@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{% if study %}Edit {{ study.ref }}{% else %}New EBIOS RM study{% endif %}{% endblock %}
+{% block content %}
+<nav class="mb-3 text-sm text-slate-500" aria-label="Breadcrumb"><a class="hover:underline" href="{% url 'ebios:list' %}">EBIOS RM</a>{% if study %} / <a class="hover:underline" href="{% url 'ebios:detail' study.ref %}">{{ study.ref }}</a>{% endif %}</nav>
+<h1 class="mb-4 text-2xl font-semibold">{% if study %}Edit {{ study.name }}{% else %}New EBIOS RM study{% endif %}</h1>
+<form method="post" class="card max-w-3xl space-y-4 p-5" novalidate>{% csrf_token %}{% include "partials/_form_errors.html" %}
+  {% include "partials/_field.html" with field=form.name %}{% include "partials/_field.html" with field=form.owner %}{% include "partials/_field.html" with field=form.scope %}
+  <fieldset><legend class="label">{{ form.baseline_frameworks.label }}</legend><div class="grid gap-1 text-sm sm:grid-cols-2">{% for cb in form.baseline_frameworks %}<label class="flex items-center gap-2">{{ cb.tag }} {{ cb.choice_label }}</label>{% empty %}<p class="text-slate-500">No frameworks loaded.</p>{% endfor %}</div></fieldset>
+  {% include "partials/_field.html" with field=form.baseline_gaps %}
+  <div class="flex gap-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% if study %}{% url 'ebios:detail' study.ref %}{% else %}{% url 'ebios:list' %}{% endif %}">Cancel</a></div></form>
+{% endblock %}

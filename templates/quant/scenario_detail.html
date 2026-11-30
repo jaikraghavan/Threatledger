@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load money static %}
+{% block title %}{{ s.ref }} {{ s.name }}{% endblock %}
+{% block head_scripts %}<script src="{% static 'vendor/chart-4.6.1.umd.min.js' %}" defer></script>{% endblock %}
+{% block content %}
+<nav class="mb-3 text-sm text-slate-500" aria-label="Breadcrumb"><a class="hover:underline" href="{% url 'quant:list' %}">Quantification</a></nav>
+<div class="flex flex-wrap items-start justify-between gap-4"><div><div class="font-mono text-sm text-slate-500">{{ s.ref }}{% if s.risk %} · <a class="text-brand-700 hover:underline" href="{% url 'risks:detail' s.risk.ref %}">{{ s.risk.ref }}</a>{% endif %}</div><h1 class="text-2xl font-semibold">{{ s.name }}</h1>
+  <p class="mt-1 text-sm text-slate-600">{{ s.freq_low }}–{{ s.freq_high }} events/year (most likely {{ s.freq_mode }}) · {{ s.currency }} {{ s.loss_low|money }}–{{ s.loss_high|money }} per event (most likely {{ s.loss_mode|money }}) · {{ s.iterations }} simulated years</p></div>
+  {% if can_edit %}<a class="btn btn-secondary" href="{% url 'quant:edit' s.ref %}">Edit</a>{% endif %}</div>
+<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="card p-4"><div class="text-xs uppercase tracking-wide text-slate-500">Expected annual loss</div><div class="mt-1 text-2xl font-semibold">{{ s.currency }} {{ a.baseline.ale|money }}</div><div class="text-xs text-slate-500">mean of simulated years</div></div>
+  <div class="card p-4"><div class="text-xs uppercase tracking-wide text-slate-500">Typical year (median)</div><div class="mt-1 text-2xl font-semibold">{{ s.currency }} {{ a.baseline.p50|money }}</div><div class="text-xs text-slate-500">{{ a.baseline.p_any_loss|pct }} chance of any loss</div></div>
+  <div class="card p-4"><div class="text-xs uppercase tracking-wide text-slate-500">1-in-10 year</div><div class="mt-1 text-2xl font-semibold">{{ s.currency }} {{ a.baseline.p90|money }}</div><div class="text-xs text-slate-500">90th percentile</div></div>
+  <div class="card p-4"><div class="text-xs uppercase tracking-wide text-slate-500">1-in-100 year</div><div class="mt-1 text-2xl font-semibold">{{ s.currency }} {{ a.baseline.p99|money }}</div><div class="text-xs text-slate-500">99th percentile</div></div>
+</div>
+<section class="card mt-6 p-5"><h2 class="mb-1 font-semibold">Loss exceedance curve</h2><p class="mb-3 text-xs text-slate-500">Chance (%) that a year's loss exceeds each amount, now and with each treatment option.</p>
+  {% include "partials/_chart.html" with id="lec" data=a.chart title="Loss exceedance curve (% chance per year)" type="line" %}</section>
+<section class="card mt-6 p-5"><h2 class="mb-3 font-semibold">Treatment options</h2>
+  <div class="overflow-x-auto"><table class="data-table"><thead><tr><th scope="col">Option</th><th scope="col">Annual cost</th><th scope="col">Frequency / loss reduction</th><th scope="col">Expected annual loss</th><th scope="col">Risk reduced</th><th scope="col">Net benefit</th><th scope="col">ROSI</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody class="divide-y divide-slate-100">{% for t, c in treatments %}<tr><td class="font-medium">{{ t.name }}{% if t.control %} <a class="font-mono text-xs text-brand-700 hover:underline" href="{% url 'controls:detail' t.control.ref %}">{{ t.control.ref }}</a>{% endif %}</td>
+      <td>{{ s.currency }} {{ t.annual_cost|money }}</td><td>{{ t.frequency_reduction|floatformat:0 }}% / {{ t.loss_reduction|floatformat:0 }}%</td><td>{{ s.currency }} {{ c.result.ale|money }}</td><td>{{ s.currency }} {{ c.ale_reduction|money }}</td>
+      <td class="{% if c.net_benefit < 0 %}text-red-700{% else %}text-green-700{% endif %}">{{ s.currency }} {{ c.net_benefit|money }}</td><td>{% if c.rosi is None %}—{% else %}{{ c.rosi|pct }}{% endif %}</td>
+      <td>{% if can_edit %}<form method="post" action="{% url 'quant:treatment_remove' s.ref t.pk %}">{% csrf_token %}<button class="text-xs text-slate-500 hover:text-red-700" type="submit">Remove</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="8" class="text-slate-500">No treatment options yet.</td></tr>{% endfor %}</tbody></table></div>
+  {% if treatment_form %}<details class="mt-3"><summary class="cursor-pointer text-sm font-medium text-brand-700">Add a treatment option…</summary>
+    <form method="post" action="{% url 'quant:treatment_add' s.ref %}" class="mt-3 grid gap-3 sm:grid-cols-3">{% csrf_token %}{% for field in treatment_form %}{% include "partials/_field.html" with field=field %}{% endfor %}
+      <div class="sm:col-span-3"><button class="btn btn-secondary" type="submit">Add option</button></div></form></details>{% endif %}
+  <p class="mt-3 text-xs text-slate-500">ROSI = (risk reduced − annual cost) ÷ annual cost. Options are simulated with the same random draws as the current state, so differences come from the treatment, not chance.</p></section>
+{% if s.rationale %}<section class="card mt-6 p-5"><h2 class="mb-2 font-semibold">Rationale for the estimates</h2><p class="whitespace-pre-line text-sm">{{ s.rationale }}</p></section>{% endif %}
+{% endblock %}

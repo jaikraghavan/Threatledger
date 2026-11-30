@@ -41,6 +41,8 @@ class DemoReport:
     processing: int = 0
     incidents: int = 0
     processes: int = 0
+    quant: int = 0
+    ebios: int = 0
 
 
 def _days(n: int | None) -> Any:
@@ -160,6 +162,7 @@ def seed_demo(org: Organisation, path: Path = DEMO_FILE) -> DemoReport:
     seed_vendors(org, data, users, assets, report)
     seed_privacy_incidents(org, data, users, controls, report)
     seed_processes(org, data, users, assets, controls, report)
+    seed_methods(org, data, users, controls, report)
     take_snapshots(org)
     return report
 
@@ -693,3 +696,143 @@ def seed_processes(
             resilience_services.update_process(
                 created[item["name"]], user=rm, data={}, links={"depends_on": upstream}
             )
+
+
+def seed_methods(
+    org: Organisation,
+    data: dict[str, Any],
+    users: dict[str, User],
+    controls: dict[str, Control],
+    report: DemoReport,
+) -> None:
+    """Phase 13: quantified scenarios with treatment options and an EBIOS RM study."""
+    from threatledger.attack.models import Group
+    from threatledger.ebios import services as ebios_services
+    from threatledger.ebios.models import Study
+    from threatledger.frameworks.models import Framework
+    from threatledger.quant import services as quant_services
+    from threatledger.quant.models import Scenario
+    from threatledger.quant.presets import FIELDS, PRESETS
+    from threatledger.resilience.models import BusinessProcess
+    from threatledger.risks.models import Risk
+    from threatledger.vendors.models import Entity
+
+    rm = users["riskmanager"]
+    for item in data.get("quant", []):
+        if Scenario.objects.filter(organisation=org, name=item["name"]).exists():
+            continue
+        preset = PRESETS[item["preset"]]
+        s = quant_services.create_scenario(
+            user=rm,
+            data={
+                "name": item["name"],
+                "risk": Risk.objects.filter(organisation=org, ref=item.get("risk", "")).first(),
+                "rationale": item.get("rationale", ""),
+                **{k: float(preset[k]) for k in FIELDS},
+            },
+        )
+        for name, ref, cost, freq_cut, loss_cut in item.get("treatments", []):
+            quant_services.add_treatment(
+                s,
+                user=rm,
+                data={
+                    "name": name,
+                    "control": controls.get(ref) if ref else None,
+                    "annual_cost": cost,
+                    "frequency_reduction": freq_cut,
+                    "loss_reduction": loss_cut,
+                },
+            )
+        report.quant += 1
+
+    spec = data.get("ebios")
+    if not spec or Study.objects.filter(organisation=org, name=spec["name"]).exists():
+        return
+    study = ebios_services.create_study(
+        user=rm,
+        data={"name": spec["name"], "scope": spec["scope"], "owner": rm},
+        baseline=Framework.objects.filter(code__in=spec.get("baseline", [])),
+    )
+    values = {}
+    for name, process in spec["values"]:
+        values[name] = ebios_services.add_item(
+            study,
+            "value",
+            user=rm,
+            data={
+                "name": name,
+                "process": BusinessProcess.objects.filter(organisation=org, name=process).first(),
+            },
+            m2m={},
+        )
+    feared = {}
+    for value, description, gravity in spec["feared"]:
+        feared[description] = ebios_services.add_item(
+            study,
+            "feared",
+            user=rm,
+            data={"value": values[value], "description": description, "gravity": gravity},
+            m2m={},
+        )
+    origins = {}
+    for source, objective, mot, res, act, group in spec["origins"]:
+        origins[objective] = ebios_services.add_item(
+            study,
+            "origin",
+            user=rm,
+            data={
+                "source": source,
+                "objective": objective,
+                "motivation": mot,
+                "resources": res,
+                "activity": act,
+                "retained": mot >= 3,
+                "group": Group.objects.filter(attack_id=group).first() if group else None,
+            },
+            m2m={},
+        )
+    holders = {}
+    for name, category, dep, pen, mat, trust in spec["stakeholders"]:
+        holders[name] = ebios_services.add_item(
+            study,
+            "stakeholder",
+            user=rm,
+            data={
+                "name": name,
+                "category": category,
+                "dependency": dep,
+                "penetration": pen,
+                "maturity": mat,
+                "trust": trust,
+                "entity": Entity.objects.filter(organisation=org, name=name).first(),
+            },
+            m2m={},
+        )
+    strategic = {}
+    for name, origin, path, fes, via in spec["strategic"]:
+        strategic[name] = ebios_services.add_item(
+            study,
+            "strategic",
+            user=rm,
+            data={"name": name, "origin": origins[origin], "attack_path": path},
+            m2m={
+                "feared_events": [feared[f] for f in fes],
+                "stakeholders": [holders[h] for h in via],
+            },
+        )
+    techniques = {t.attack_id: t for t in Technique.objects.active()}
+    for name, strat, likelihood, tids, treatment, measures, residual in spec["operational"]:
+        op = ebios_services.add_item(
+            study,
+            "operational",
+            user=rm,
+            data={"name": name, "strategic": strategic[strat], "likelihood": likelihood},
+            m2m={"techniques": [techniques[t] for t in tids if t in techniques]},
+        )
+        ebios_services.update_operational(
+            op,
+            user=rm,
+            data={"treatment": treatment, "residual_likelihood": residual},
+            measures=[controls[c] for c in measures if c in controls],
+        )
+    report.ebios += 1

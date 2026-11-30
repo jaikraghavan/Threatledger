@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ v.scenario.name }}{% endblock %}
+{% block content %}
+<nav class="mb-3 text-sm text-slate-500" aria-label="Breadcrumb"><a class="hover:underline" href="{% url 'ebios:list' %}">EBIOS RM</a> / <a class="hover:underline" href="{% url 'ebios:detail' study.ref %}#operational">{{ study.ref }}</a></nav>
+<h1 class="text-2xl font-semibold">{{ v.scenario.name }}</h1>
+<p class="mt-1 text-sm text-slate-600">{{ v.scenario.strategic }} · risk level {% include "ebios/_band.html" with score=v.score band=v.band %} (G{{ v.gravity }} × V{{ v.scenario.likelihood }})</p>
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <section class="card p-5 lg:col-span-2"><h2 class="mb-3 font-semibold">Treatment (workshop 5)</h2>
+    {% if editable %}<form method="post" class="grid gap-3 sm:grid-cols-2" novalidate>{% csrf_token %}<div class="sm:col-span-2">{% include "partials/_form_errors.html" %}</div>
+      {% include "partials/_field.html" with field=form.likelihood %}{% include "partials/_field.html" with field=form.treatment %}
+      {% include "partials/_field.html" with field=form.measures class="sm:col-span-2" %}
+      {% include "partials/_field.html" with field=form.residual_likelihood %}{% include "partials/_field.html" with field=form.residual_gravity %}
+      <div class="sm:col-span-2"><button class="btn btn-primary" type="submit">Save treatment</button></div></form>
+    {% else %}<p class="text-sm">Treatment: {{ v.scenario.get_treatment_display|default:"—" }}</p>{% endif %}
+    <div class="mt-5 border-t border-slate-200 pt-4 text-sm">{% if v.scenario.risk %}In the risk register as <a class="font-mono text-brand-700 hover:underline" href="{% url 'risks:detail' v.scenario.risk.ref %}">{{ v.scenario.risk.ref }}</a>.
+      {% elif editable %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="register"><button class="btn btn-secondary" type="submit">Create a risk in the register</button></form><p class="mt-1 text-xs text-slate-500">Scales map onto your risk matrix; techniques and measures are linked so coverage stays live.</p>{% endif %}</div></section>
+  <aside class="card p-5"><h2 class="mb-3 font-semibold">Attack sequence</h2>
+    <p class="mb-2 text-xs text-slate-500"><span class="text-green-700">{{ v.covered }} covered</span> · <span class="text-amber-700">{{ v.partial }} partial</span> · <span class="text-red-700">{{ v.gap }} gap</span> by your controls today.</p>
+    <ol class="list-decimal space-y-1 pl-5 text-sm">{% for t in v.scenario.techniques.all %}<li><a class="font-mono text-xs text-brand-700 hover:underline" href="{% url 'attack:technique_detail' t.attack_id %}">{{ t.attack_id }}</a> {{ t.name }}</li>{% empty %}<li class="list-none text-slate-500">No techniques.</li>{% endfor %}</ol>
+    {% if v.scenario.description %}<p class="mt-3 whitespace-pre-line text-sm">{{ v.scenario.description }}</p>{% endif %}</aside>
+</div>
+{% endblock %}

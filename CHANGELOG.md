@@ -57,6 +57,18 @@ All notable changes to this project are documented here. The format follows
   decrease over time; a derived suggested MTPD and tier; recovery-gap checks against upstream
   processes (cycles refused), asset criticality, vendors, recovery controls and exercises;
   processes API.
+- **Cyber risk quantification:** loss scenarios with PERT frequency and per-event loss ranges
+  (presets for ransomware, data breach, BEC, DDoS, insider theft and cloud outage), seeded Monte
+  Carlo in the standard library, expected annual loss, median, 1-in-10 and 1-in-100 year losses,
+  loss-exceedance curves, and treatment options compared with common random numbers (risk reduced,
+  net benefit, ROSI).
+- **EBIOS Risk Manager:** studies with the five workshops (business values, feared events and
+  baseline; risk origins with derived pertinence; ecosystem threat level and zones; strategic
+  scenarios; operational scenarios as ATT&CK technique sequences with live coverage), risk level
+  and residual level, treatment with controls, one-click creation of a linked register risk,
+  completion gate and Excel export.
+- **Risk trajectory:** trend and least-squares projection of the residual score to the treatment
+  target date (or 90 days), drawn on the risk's score chart.
 - **DORA register of information** export (indicative Excel workbook: B_01.01, B_02.01, B_02.02,
   B_05.01, B_06.01).
 - Dashboard governance KPIs; findings, exceptions and policies on control and requirement pages;

@@ -97,6 +97,11 @@ The design lives in [PLAN.md](PLAN.md). Read it before changing models or scorin
 - **BIA (Phase 12)**: `threatledger/resilience` (BusinessProcess, Impact; URL prefix `/continuity/`).
   `analysis.py` is pure (suggested MTPD = first horizon with any impact ≥ 4; tier from MTPD; gaps);
   load with `services.analyse(processes)`. Impact grids carry ratings forward and may never decrease.
+- **Methods (Phase 13)**: `threatledger/quant` (`engine.py` pure stdlib Monte Carlo, seeded per
+  scenario; results derived via `services.analyse`), `threatledger/ebios` (Study + workshop items;
+  levels/zones/coverage derived in `services`; `create_register_risk` maps 1–4 scales onto the
+  matrix), `risks/trajectory.py` (pure). Both apps use VIEW_RISKS / EDIT_RISKS. The `random`
+  module is fine for simulation only (`# noqa: S311  # nosec B311` with a reason).
 - **Ops commands**: `backup`, `verify_backup`, `restore --force`, `seed_demo`, `perf_check --risks 1000`.
   Backups must run outside a DB transaction (tests use `django_db(transaction=True)`).
 - Test helpers for risks/controls/techniques: `threatledger/risks/tests/helpers.py`.

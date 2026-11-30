@@ -1,0 +1,1 @@
+{% if editable %}<form method="post" action="{% url 'ebios:remove' study.ref kind pk %}" class="inline">{% csrf_token %}<button class="text-xs text-slate-400 hover:text-red-700" type="submit" aria-label="Remove">Remove</button></form>{% endif %}

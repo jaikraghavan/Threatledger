@@ -55,6 +55,8 @@
     </section>
     <section class="card p-5"><h2 class="mb-3 font-semibold">Score history</h2>
       <div class="mb-4">{% include "partials/_chart.html" with id="score-series" data=score_series title="Inherent and residual score over time" empty="A chart appears after the first score change." %}</div>
+      {% if trajectory %}<p class="mb-4 text-sm"><span class="badge {% if trajectory.trend == 'improving' %}bg-green-100 text-green-800{% elif trajectory.trend == 'worsening' %}bg-red-100 text-red-800{% else %}bg-slate-100 text-slate-700{% endif %}">{{ trajectory.label }}</span>
+        {% if trajectory.projected is not None %} Residual score {{ trajectory.current }}, moving {% if trajectory.slope_30d > 0 %}+{% endif %}{{ trajectory.slope_30d }} per 30 days; at this pace about <strong>{{ trajectory.projected }}</strong>{% if projected_band %} ({{ projected_band.label }}){% endif %} by {{ trajectory.horizon|date:"Y-m-d" }}{% if risk.target_date %} (treatment target date){% endif %}.{% else %} Rescore the risk over time to see its trajectory.{% endif %}</p>{% endif %}
       <ol class="space-y-3 text-sm">{% for h in history %}<li class="border-l-2 border-slate-200 pl-3">
         <div class="flex flex-wrap gap-2">{% include "risks/_score.html" with score=h.inherent_score %}<span aria-hidden="true">→</span>{% include "risks/_score.html" with score=h.residual_score %}</div>
         <div class="mt-1 text-xs text-slate-500">{{ h.changed_at|date:"Y-m-d H:i" }} · {{ h.changed_by|default:"system" }}{% if h.reason %} — {{ h.reason }}{% endif %}</div></li>

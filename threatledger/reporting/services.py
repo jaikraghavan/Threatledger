@@ -245,15 +245,19 @@ def coverage_series(org: Organisation, days: int = 365) -> dict[str, Any]:
     }
 
 
-def risk_score_series(risk: Risk) -> dict[str, Any]:
+def risk_score_series(risk: Risk, trajectory: Any = None) -> dict[str, Any]:
     rows = list(risk.score_history.order_by("changed_at", "id"))
-    return {
-        "labels": [h.changed_at.date().isoformat() for h in rows],
-        "datasets": [
-            {"label": "Inherent", "data": [h.inherent_score for h in rows]},
-            {"label": "Residual", "data": [h.residual_score for h in rows]},
-        ],
-    }
+    labels = [h.changed_at.date().isoformat() for h in rows]
+    inherent: list[Any] = [h.inherent_score for h in rows]
+    residual: list[Any] = [h.residual_score for h in rows]
+    datasets = [{"label": "Inherent", "data": inherent}, {"label": "Residual", "data": residual}]
+    if trajectory is not None and trajectory.projected is not None and rows:
+        labels.append(trajectory.horizon.isoformat())
+        inherent.append(None)
+        residual.append(None)
+        projection = [None] * (len(rows) - 1) + [residual[-2], trajectory.projected]
+        datasets.append({"label": "Residual projection", "data": projection})
+    return {"labels": labels, "datasets": datasets}
 
 
 # ----------------------------------------------------------------------------- governance

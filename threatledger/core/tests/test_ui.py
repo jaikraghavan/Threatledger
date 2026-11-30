@@ -16,6 +16,8 @@ def test_home_renders_role_navigation(client_for):
     assert labels == [
         "Dashboard",
         "Risk register",
+        "Quantification",
+        "EBIOS RM",
         "Controls",
         "Compliance",
         "Audits",
@@ -39,6 +41,8 @@ def test_viewer_does_not_see_audit_link(client_for):
     assert [i["label"] for i in response.context["nav_items"]] == [
         "Dashboard",
         "Risk register",
+        "Quantification",
+        "EBIOS RM",
         "Controls",
         "Compliance",
         "Policies",

@@ -205,6 +205,16 @@ def test_seed_demo_is_complete_and_idempotent(org):
     assert fulfilment.tier_key == "high" and fulfilment.suggested == 24
     assert any("recovers in 12 h; this process needs 8 h" in g.text for g in fulfilment.gaps)
     assert results["Payroll"].tier_key == "low"
+    # Phase 13 methods demo
+    from threatledger.ebios.models import Study
+    from threatledger.ebios.services import progress
+    from threatledger.quant.models import Scenario
+    from threatledger.quant.services import analyse as quant_analyse
+
+    ransomware = quant_analyse(Scenario.objects.get(name__startswith="Ransomware"))
+    assert len(ransomware.options) == 2 and all(o.ale_reduction > 0 for o in ransomware.options)
+    study = Study.objects.get()
+    assert [done for _, _, done in progress(study)][:3] == [True, True, True]
 
     call_command("seed_demo", stdout=StringIO())
     assert Risk.objects.count() == 30
@@ -214,6 +224,7 @@ def test_seed_demo_is_complete_and_idempotent(org):
     assert Entity.objects.count() == 5
     assert Incident.objects.count() == 2 and Processing.objects.count() == 3
     assert BusinessProcess.objects.count() == 4
+    assert Scenario.objects.count() == 3 and Study.objects.count() == 1
 
 
 @override_settings(DEBUG=False)

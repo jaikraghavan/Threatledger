@@ -40,6 +40,11 @@ DPDP Act wherever MFA is mapped.
   horizons), agreed MTPD, RTO and RPO, a suggested MTPD and criticality tier derived from the
   impacts, and recovery gaps checked against upstream processes, asset criticality, vendors (exit
   plans, contracts, substitutability), recovery controls and exercise history.
+- **Advanced risk methods:** cyber risk quantification (FAIR-style Monte Carlo with presets,
+  loss-exceedance curves, and treatment options compared by risk reduced, net benefit and ROSI);
+  EBIOS Risk Manager studies across all five workshops, with operational scenarios built from
+  ATT&CK techniques and checked against your controls, exportable and convertible into register
+  risks; and residual-risk trajectory with a projection to each risk's target date.
 - **Reporting:** executive dashboard, printable board report and trend charts.
 - **Secure by default:** strict CSP, MFA, account lockout, hashed API tokens, an immutable
   hash-chained audit log, non-root read-only containers. See [SECURITY.md](SECURITY.md).
@@ -60,8 +65,10 @@ images with `make screenshots` (see [docs/screenshots/README.md](docs/screenshot
 | ![Task board](docs/screenshots/task-board.png) | ![Approvals](docs/screenshots/approvals.png) | ![My work](docs/screenshots/my-work.png) |
 | **Third parties** | **Vendor** | **Incident** |
 | ![Third parties](docs/screenshots/third-parties.png) | ![Vendor](docs/screenshots/vendor.png) | ![Incident](docs/screenshots/incident.png) |
-| **Privacy** | **Business impact analysis** | |
-| ![Records of processing](docs/screenshots/privacy.png) | ![Business process](docs/screenshots/continuity.png) | |
+| **Privacy** | **Business impact analysis** | **Quantification** |
+| ![Records of processing](docs/screenshots/privacy.png) | ![Business process](docs/screenshots/continuity.png) | ![Loss scenario](docs/screenshots/quantification.png) |
+| **EBIOS RM** | | |
+| ![EBIOS RM study](docs/screenshots/ebios.png) | | |
 
 ## Quick start (Docker)
 
@@ -239,7 +246,11 @@ read** and never stored. Daily snapshots exist only to draw trend charts.
    agree the MTPD, RTO and RPO with its owner, and link what it depends on. The gaps list tells you
    where recovery cannot meet the target (a slower upstream process, an under-rated asset, a vendor
    you cannot replace, an untested backup) before an incident does.
-13. **Keep it current.** Re-import ATT&CK after each MITRE release; review revoked-technique banners.
+13. **Put numbers on the biggest risks.** For the handful of risks the board cares about, build a
+   quantified scenario (start from a preset, then replace the ranges with your own evidence) and
+   compare treatment options by money saved per money spent. For a deep dive on a critical system,
+   run an EBIOS RM study and push its operational scenarios into the register.
+14. **Keep it current.** Re-import ATT&CK after each MITRE release; review revoked-technique banners.
    Owners get review reminders and evidence-expiry emails. Automate status updates through the API,
    for example `PATCH /api/v1/controls/CTL-EDR/` from your EDR deployment pipeline.
 
