@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
-from django.http import HttpRequest, HttpResponse
-from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django_otp import login as otp_login
@@ -16,13 +16,20 @@ from threatledger.audit.models import Action
 from threatledger.audit.services import record
 
 from . import mfa
-from .permissions import AUTHENTICATED, PUBLIC, AccessControlMixin
+from .permissions import AUTHENTICATED, PUBLIC, AccessControlMixin, access
 
 
 class LoginView(AccessControlMixin, auth_views.LoginView):
     tl_access = PUBLIC
     template_name = "registration/login.html"
     redirect_authenticated_user = True
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        from .sso import enabled_providers
+
+        ctx = super().get_context_data(**kwargs)
+        ctx["sso_providers"] = enabled_providers()
+        return ctx
 
 
 class LogoutView(AccessControlMixin, auth_views.LogoutView):
@@ -108,11 +115,21 @@ class MfaVerifyView(AccessControlMixin, View):
     tl_access = AUTHENTICATED
     template_name = "registration/mfa_verify.html"
 
+    def _ctx(self, request: HttpRequest) -> dict[str, Any]:
+        from .models import SecurityKey
+
+        user: Any = request.user
+        return {
+            "next": _safe_next(request),
+            "has_keys": SecurityKey.objects.filter(user=user).exists(),
+            "has_totp": mfa.has_totp(user),
+        }
+
     def get(self, request: HttpRequest) -> HttpResponse:
         user: Any = request.user
-        if user.is_verified():
+        if user.is_verified() or request.session.get(mfa.KEY_VERIFIED_FLAG):
             return redirect(_safe_next(request))
-        return render(request, self.template_name, {"next": _safe_next(request)})
+        return render(request, self.template_name, self._ctx(request))
 
     def post(self, request: HttpRequest) -> HttpResponse:
         user: Any = request.user
@@ -126,7 +143,7 @@ class MfaVerifyView(AccessControlMixin, View):
                 changes={"factor": [None, "otp"]},
             )
             messages.error(request, "Invalid or expired code.")
-            return render(request, self.template_name, {"next": _safe_next(request)}, status=400)
+            return render(request, self.template_name, self._ctx(request), status=400)
         otp_login(request, device)
         record(
             Action.LOGIN,
@@ -194,3 +211,93 @@ class ApiTokenView(AccessControlMixin, View):
             },
         )
         return self._render(request, new_token=raw)
+
+
+# ----------------------------------------------------------------------------- security keys
+def _json_body(request: HttpRequest) -> dict[str, Any]:
+    import json
+
+    try:
+        data = json.loads(request.body or b"{}")
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+class SecurityKeysView(AccessControlMixin, View):
+    tl_access = AUTHENTICATED
+    template_name = "registration/security_keys.html"
+
+    def get(self, request: HttpRequest) -> HttpResponse:
+        from .models import SecurityKey, User
+
+        return render(
+            request,
+            self.template_name,
+            {"keys": SecurityKey.objects.filter(user=cast(User, request.user))},
+        )
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        from . import keys
+        from .models import SecurityKey
+
+        key = get_object_or_404(SecurityKey, pk=request.POST.get("remove", 0), user=request.user)
+        keys.remove(request.user, key)
+        request.session[mfa.SESSION_FLAG] = mfa.has_mfa(request.user)
+        messages.success(request, f"Removed “{key.name}”.")
+        return redirect("accounts:security_keys")
+
+
+@access(AUTHENTICATED)
+def key_register_options(request: HttpRequest) -> HttpResponse:
+    from . import keys
+
+    return HttpResponse(keys.registration_options(request), content_type="application/json")
+
+
+@access(AUTHENTICATED)
+def key_register(request: HttpRequest) -> JsonResponse:
+    from . import keys
+
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+    data = _json_body(request)
+    import json
+
+    try:
+        key = keys.register(
+            request, json.dumps(data.get("credential") or {}), str(data.get("name", ""))
+        )
+    except keys.SecurityKeyError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    request.session[mfa.SESSION_FLAG] = True
+    request.session[mfa.KEY_VERIFIED_FLAG] = True  # just proved possession of the key
+    messages.success(request, f"Security key “{key.name}” added.")
+    return JsonResponse({"next": reverse("accounts:security_keys")})
+
+
+@access(AUTHENTICATED)
+def key_auth_options(request: HttpRequest) -> HttpResponse:
+    from . import keys
+
+    try:
+        body = keys.authentication_options(request)
+    except keys.SecurityKeyError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    return HttpResponse(body, content_type="application/json")
+
+
+@access(AUTHENTICATED)
+def key_auth(request: HttpRequest) -> JsonResponse:
+    import json
+
+    from . import keys
+
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+    data = _json_body(request)
+    try:
+        keys.authenticate(request, json.dumps(data.get("credential") or {}))
+    except keys.SecurityKeyError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    return JsonResponse({"next": _safe_next(request, str(data.get("next") or "/"))})

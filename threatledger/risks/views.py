@@ -498,11 +498,15 @@ def export(request: HttpRequest) -> HttpResponse:
     f = filters.parse(request.GET)
     qs = filters.apply(services.visible_risks(request.user), f, matrix, request.user)
     stamp = timezone.localdate().isoformat()
-    data = list(exports.rows(qs, matrix))
+    from threatledger.org.customfields import definitions
+
+    custom = definitions(matrix.organisation_id, "risk")
+    header = exports.headers(custom)
+    data = list(exports.rows(qs, matrix, custom))
     if fmt == "csv":
-        body, ctype = exports.to_csv(data), "text/csv; charset=utf-8"
+        body, ctype = exports.to_csv(data, header), "text/csv; charset=utf-8"
     else:
-        body = exports.to_xlsx(data)
+        body = exports.to_xlsx(data, header)
         ctype = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     record(
         Action.EXPORT,

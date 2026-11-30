@@ -8,6 +8,9 @@ The design lives in [PLAN.md](PLAN.md). Read it before changing models or scorin
   `~/Library/Python/3.9/bin/uv`, so run `export PATH="$HOME/Library/Python/3.9/bin:$PATH"` first.
 - Local dev uses SQLite plus an in-memory cache, and Django-Q2 uses the ORM broker. CI runs tests on PostgreSQL 16.
 - Docker is not installed locally yet, so the Docker build and the compose smoke test are verified in CI only.
+- `xmlsec1` is not installed on this Mac either, so the SAML tests skip locally and run in CI.
+- This Mac is Intel x86_64: the lock forks `cryptography` (<49 here, >=50.0.2 elsewhere) and
+  `cbor2`; run `uv add` with `--no-build-package cryptography --no-build-package cbor2`.
 
 ## Commands
 | Task | Command |
@@ -108,6 +111,24 @@ The design lives in [PLAN.md](PLAN.md). Read it before changing models or scorin
   (`ALIASES` resolve their URNs onto our NIST/ISO seeds). Inference: `frameworks/inference.py`
   (pure, one hop); `framework_result()` exposes `.inferred` and `.with_mappings`. Never bundle a
   library whose own notice does not allow redistribution (ISO, AICPA, CIS, PCI...).
+- **Identity (Phase 15)**: `accounts/sso.py` (account matching, provisioning, group→role; refuses
+  superusers), `oidc.py` (PKCE/state/nonce, joserfc ID-token checks), `saml.py` (pysaml2; needs
+  `xmlsec1`; signed assertions, one-time request IDs in the cache), PUBLIC views in `sso_views.py`
+  (`/sso/<slug>/`). OIDC client secrets are env vars named in the provider and must match
+  `core.secrets.OIDC_SECRET_RE` (`OIDC_` prefix) so deployment secrets can never be sent to an
+  IdP. Security keys: `accounts/keys.py` (py_webauthn; `KEY_VERIFIED_FLAG`), JS in
+  `static/js/webauthn.js`. Audit failures outside `transaction.atomic` blocks that then raise.
+  SCIM: `threatledger/scim` (DRF, own token model, excluded from the OpenAPI schema; never
+  touches superusers or the Admin role). Custom roles: `CustomRole` on `Membership.custom_role`
+  replaces built-in caps in `permissions._load`. Admin UI: `org/people.py` +
+  `accounts/admin_services.py`. Tests: OIDC with a mocked IdP (`test_sso.py`), WebAuthn with a
+  software authenticator (`test_security_keys.py`), SAML with an in-process pysaml2 IdP
+  (skipped without xmlsec1).
+- **Custom fields (Phase 15)**: definitions in `org.CustomField`, values in each target's `custom`
+  JSON column. Forms use `org.customfields.CustomFieldsMixin` (call `add_custom_fields(user)` at the
+  end of `__init__`; values arrive as `cleaned_data["custom"]`, so services must accept `custom`).
+  Show with `{% custom_fields obj %}` (`{% load tl %}`); link only via `safe_href`. Never delete
+  stored values when a definition changes.
 - **Ops commands**: `backup`, `verify_backup`, `restore --force`, `seed_demo`, `perf_check --risks 1000`.
   Backups must run outside a DB transaction (tests use `django_db(transaction=True)`).
 - Test helpers for risks/controls/techniques: `threatledger/risks/tests/helpers.py`.

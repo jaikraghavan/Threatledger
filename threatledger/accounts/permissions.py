@@ -35,34 +35,53 @@ _OWNERSHIP_OVERRIDES: dict[Cap, Cap] = {
 }
 
 _ROLE_CACHE_ATTR = "_tl_role_cache"
+_CAPS_CACHE_ATTR = "_tl_caps_cache"
+
+
+def _load(user: Any) -> tuple[Role | None, frozenset[Cap]]:
+    """Role and effective capabilities in one query (custom roles replace built-in caps)."""
+    if user is None or not getattr(user, "is_authenticated", False) or not user.is_active:
+        return None, frozenset()
+    if getattr(user, "is_superuser", False):
+        return Role.ADMIN, ROLE_CAPABILITIES[Role.ADMIN]
+    if hasattr(user, _ROLE_CACHE_ATTR):
+        return getattr(user, _ROLE_CACHE_ATTR), getattr(user, _CAPS_CACHE_ATTR)
+    from .models import Membership
+
+    row = (
+        Membership.objects.filter(user=user)
+        .order_by("organisation_id")
+        .values("role", "custom_role_id", "custom_role__capabilities")
+        .first()
+    )
+    caps: frozenset[Cap]
+    if row is None:
+        role, caps = None, frozenset()
+    else:
+        role = Role(row["role"])
+        if row["custom_role_id"] is not None:
+            valid = set(Cap)
+            caps = frozenset(Cap(c) for c in row["custom_role__capabilities"] or [] if c in valid)
+        else:
+            caps = ROLE_CAPABILITIES[role]
+    setattr(user, _ROLE_CACHE_ATTR, role)
+    setattr(user, _CAPS_CACHE_ATTR, caps)
+    return role, caps
 
 
 def get_role(user: Any) -> Role | None:
-    """The user's role in the deployment's organisation, or None."""
-    if user is None or not getattr(user, "is_authenticated", False) or not user.is_active:
-        return None
-    if user.is_superuser:
-        return Role.ADMIN
-    if hasattr(user, _ROLE_CACHE_ATTR):
-        return getattr(user, _ROLE_CACHE_ATTR)
-    from .models import Membership
-
-    membership = (
-        Membership.objects.filter(user=user).order_by("organisation_id").only("role").first()
-    )
-    role = Role(membership.role) if membership else None
-    setattr(user, _ROLE_CACHE_ATTR, role)
-    return role
+    """The user's built-in role in the deployment's organisation, or None."""
+    return _load(user)[0]
 
 
 def clear_role_cache(user: Any) -> None:
-    if hasattr(user, _ROLE_CACHE_ATTR):
-        delattr(user, _ROLE_CACHE_ATTR)
+    for attr in (_ROLE_CACHE_ATTR, _CAPS_CACHE_ATTR):
+        if hasattr(user, attr):
+            delattr(user, attr)
 
 
 def capabilities(user: Any) -> frozenset[Cap]:
-    role = get_role(user)
-    return ROLE_CAPABILITIES[role] if role else frozenset()
+    return _load(user)[1]
 
 
 def can(user: Any, cap: Cap, obj: Any = None) -> bool:

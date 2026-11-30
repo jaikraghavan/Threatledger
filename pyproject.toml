@@ -23,6 +23,12 @@ dependencies = [
     "django-axes>=9.0,<10",
     "django-otp>=1.7",
     "qrcode>=8.2",
+    "authlib>=1.9.10",
+    "pysaml2>=7.5.5",
+    "webauthn>=2.8.0",
+    "cbor2>=5.6,<6 ; platform_machine == 'x86_64' and sys_platform == 'darwin'",
+    "cryptography<49 ; platform_machine == 'x86_64' and sys_platform == 'darwin'",
+    "cryptography>=50.0.2 ; platform_machine != 'x86_64' or sys_platform != 'darwin'",
 ]
 
 [dependency-groups]

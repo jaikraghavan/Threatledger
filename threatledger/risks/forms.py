@@ -10,12 +10,13 @@ from django.utils import timezone
 from threatledger.accounts.permissions import current_organisation
 from threatledger.core.forms import DATE, org_users, scoped_business_units
 from threatledger.core.forms import style_form as _style
+from threatledger.org.customfields import CustomFieldsMixin
 
 from . import services
 from .models import SCORE_FIELDS, Asset, Risk, RiskMatrix, RiskStatus
 
 
-class RiskForm(forms.ModelForm):
+class RiskForm(CustomFieldsMixin, forms.ModelForm):
     reason = forms.CharField(
         required=False,
         max_length=500,
@@ -71,6 +72,7 @@ class RiskForm(forms.ModelForm):
             self.fields["next_review_date"].initial = timezone.localdate() + timedelta(days=90)
             self.fields.pop("reason")
         _style(self)
+        self.add_custom_fields(user)
 
     def clean_next_review_date(self) -> date | None:
         value: date | None = self.cleaned_data.get("next_review_date")
@@ -101,7 +103,7 @@ class RiskForm(forms.ModelForm):
         return {k: v for k, v in self.cleaned_data.items() if k not in ("assets", "reason")}
 
 
-class AssetForm(forms.ModelForm):
+class AssetForm(CustomFieldsMixin, forms.ModelForm):
     class Meta:
         model = Asset
         fields = [
@@ -125,6 +127,7 @@ class AssetForm(forms.ModelForm):
             choices=[(i, str(i)) for i in range(1, 6)], coerce=int, initial=3
         )
         _style(self)
+        self.add_custom_fields(user)
 
     def clean_name(self) -> str:
         name: str = self.cleaned_data["name"].strip()

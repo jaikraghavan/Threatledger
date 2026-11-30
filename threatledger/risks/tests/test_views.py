@@ -306,5 +306,7 @@ def test_detail_query_count_is_independent_of_technique_count(
         map_direct(ctl, t)
         services.link_technique(risk, t, user=rm)
     c = client_for(Role.RISK_MANAGER)
-    with django_assert_max_num_queries(35):
+    # 37 = 35 before Phase 15 + custom field definitions + a ContentType lookup that is only
+    # cached when other tests ran first. What matters is that it does not grow per technique.
+    with django_assert_max_num_queries(37):
         assert c.get(reverse("risks:detail", args=[risk.ref])).status_code == 200

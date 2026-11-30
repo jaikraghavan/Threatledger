@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Custom fields{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h1 class="text-2xl font-semibold">Custom fields</h1>
+  <p class="max-w-2xl text-sm text-slate-500">Extra fields your organisation tracks on risks, assets, controls, third parties and findings. They appear on the edit form and detail page, in the risk register export and in the audit trail.</p></div>
+  <a class="btn btn-primary" href="{% url 'org:custom_field_create' %}">New custom field</a></div>
+<div class="grid gap-4 lg:grid-cols-2">{% for label, fields in grouped %}<section class="card p-5"><h2 class="mb-2 font-semibold">{{ label }}</h2>
+  <ul class="divide-y divide-slate-100 text-sm">{% for f in fields %}<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span><a class="font-medium text-brand-700 hover:underline" href="{% url 'org:custom_field_edit' f.pk %}">{{ f.label }}</a> <span class="font-mono text-xs text-slate-500">{{ f.key }}</span></span>
+    <span class="flex gap-2 text-xs"><span class="badge bg-slate-100 text-slate-700">{{ f.get_kind_display }}</span>{% if f.required %}<span class="badge bg-amber-100 text-amber-800">required</span>{% endif %}{% if not f.active %}<span class="badge bg-slate-100 text-slate-500">hidden</span>{% endif %}</span></li>
+  {% empty %}<li class="py-2 text-slate-500">None.</li>{% endfor %}</ul></section>{% endfor %}</div>
+{% endblock %}

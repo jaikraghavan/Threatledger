@@ -35,6 +35,7 @@ class FindingError(ValueError):
 
 
 FINDING_FIELDS = (
+    "custom",
     "title",
     "description",
     "severity",

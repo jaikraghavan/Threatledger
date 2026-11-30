@@ -31,8 +31,10 @@ NAV_ITEMS: list[tuple[str, str, Cap, str]] = [
     ("Threat groups", "attack:group_list", Cap.VIEW_ATTACK, "users"),
     ("Audit log", "audit:list", Cap.VIEW_AUDIT_LOG, "log"),
     ("Risk matrix", "risks:matrix", Cap.MANAGE_SETTINGS, "settings"),
+    ("Users & access", "org:users", Cap.MANAGE_USERS, "users"),
     ("Business units", "org:units", Cap.MANAGE_SETTINGS, "settings"),
     ("Workflow settings", "org:workflow", Cap.MANAGE_SETTINGS, "settings"),
+    ("Custom fields", "org:custom_fields", Cap.MANAGE_SETTINGS, "settings"),
     ("ATT&CK data", "attack:data", Cap.RUN_IMPORTS, "database"),
 ]
 

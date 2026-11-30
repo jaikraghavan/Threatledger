@@ -599,7 +599,7 @@ Each phase is one release with the same rules as Phases 1–7: tests and linters
 - *Not targeted:* "200+ frameworks". CISO Assistant has about 200 because it bundles community
   YAML that we can't reuse. The target is roughly 30 well-sourced frameworks, plus the importer.
 
-**Phase 15: Identity & enterprise access**
+**Phase 15: Identity & enterprise access** ✅ done
 - SSO with SAML 2.0 and OIDC.
 - SCIM 2.0 provisioning.
 - WebAuthn security keys.
@@ -631,9 +631,9 @@ dependencies, and off by default (see Q17).
 ### 12.4 New dependencies these phases need (ask-first list)
 | Phase | Package | Purpose | Alternative |
 |---|---|---|---|
-| 15 | `python3-saml` (xmlsec system lib) or `pysaml2` | SAML SSO | OIDC only |
-| 15 | `authlib` | OIDC client + MCP OAuth | `mozilla-django-oidc` |
-| 15 | `webauthn` | Security keys | TOTP only |
+| 15 ✅ | `pysaml2` + `xmlsec1` (system package, Docker/CI) | SAML SSO | OIDC only |
+| 15 ✅ | `authlib` (with `joserfc` for ID-token checks) | OIDC client + MCP OAuth | `mozilla-django-oidc` |
+| 15 ✅ | `webauthn` (brings `cbor2`) | Security keys | TOTP only |
 | 16 | `django-storages` + `boto3` / `azure-storage-blob` | Object storage | Local volume only |
 | 17 | `python-docx` | Word export | None |
 | 17 | `WeasyPrint` (system libs) or Typst CLI | Server-side PDF | Keep print-to-PDF (Q10) |

@@ -5,13 +5,14 @@ from typing import Any
 from django import forms
 
 from threatledger.core.forms import DATE, org_users, scoped_business_units, style_form
+from threatledger.org.customfields import CustomFieldsMixin
 from threatledger.risks.services import visible_assets, visible_risks
 from threatledger.work.models import Questionnaire
 
 from .models import Contract, Entity, Solution
 
 
-class EntityForm(forms.ModelForm):
+class EntityForm(CustomFieldsMixin, forms.ModelForm):
     website = forms.URLField(max_length=500, required=False, assume_scheme="https")
     risks: forms.ModelMultipleChoiceField = forms.ModelMultipleChoiceField(
         queryset=None,
@@ -55,6 +56,7 @@ class EntityForm(forms.ModelForm):
         if self.instance.pk:
             self.initial["risks"] = list(self.instance.risks.all())
         style_form(self)
+        self.add_custom_fields(user)
 
 
 class SolutionForm(forms.ModelForm):

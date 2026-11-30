@@ -7,6 +7,21 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **Single sign-on:** OpenID Connect (authorization code with PKCE, nonce, signed ID tokens) and
+  SAML 2.0 (signed assertions, SP-initiated only), configured per provider under **Users &
+  access**. Accounts are matched by IdP subject or email (with allowed domains), can be
+  auto-provisioned, and get their role from IdP groups. Client secrets come from `OIDC_*`
+  environment variables.
+- **SCIM 2.0 provisioning** at `/scim/v2` (Users and Groups, filtering, paging, PATCH) with
+  hashed, expiring, revocable tokens. Groups are the built-in roles, except Admin.
+- **Security keys (WebAuthn/FIDO2)** as a second factor, alongside or instead of TOTP, and as a
+  way to enrol when MFA is required.
+- **Custom roles:** named capability sets that replace a member's built-in capabilities.
+- **Users & access** admin pages: members (role, custom role, business units, deactivate), custom
+  roles, identity providers and SCIM tokens.
+- **Custom fields** (text, long text, number, date, yes/no, choice, link) on risks, assets,
+  controls, third parties and findings: on forms and detail pages, in the risk register export and
+  in the audit trail. Hiding or deleting a definition keeps stored values.
 - **Audits and campaigns:** compliance audits of a framework (optionally a baseline) for a business
   unit or the whole organisation. Auditors record a judgement, maturity (0–5), observation and
   evidence per requirement. The status derived from controls is suggested, kept with each judgement,
@@ -85,6 +100,8 @@ All notable changes to this project are documented here. The format follows
   API endpoints for audits, findings, exceptions and policies; demo data for all of the above.
 
 ### Changed
+- The Docker image includes `xmlsec1` for SAML signature checks.
+- The SCIM endpoints are not part of the `/api/` OpenAPI schema.
 - **Crosswalk relationships** renamed to NIST OLIR terms (equivalent → equal, related → intersect;
   data migrated).
 - **Roles (Phase 11):** every role, including Viewer, can report a suspected incident.

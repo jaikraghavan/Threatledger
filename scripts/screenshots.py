@@ -80,6 +80,21 @@ CHECK_ONLY = [
     "/ebios/",
     "/ebios/EB-0001/edit/",
     "/frameworks/NIS2-IR-2024-2690/",
+    "/risks/R-0001/edit/",
+    "/accounts/keys/",
+    "/accounts/mfa/verify/",
+]
+# Admin-only pages (Phase 15), checked with --admin-username when given.
+ADMIN_PAGES = [
+    ("users-and-access", "/org/users/"),
+]
+ADMIN_CHECK_ONLY = [
+    "/org/roles/",
+    "/org/roles/new/",
+    "/org/sso/",
+    "/org/sso/new/",
+    "/org/fields/",
+    "/org/fields/new/",
 ]
 
 
@@ -90,6 +105,9 @@ def main() -> int:
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
     parser.add_argument("--username", default="riskmanager")
     parser.add_argument("--password", default=os.environ.get("SCREENSHOT_PASSWORD", ""))
+    parser.add_argument(
+        "--admin-username", default="", help="also check the admin pages (same password)"
+    )
     parser.add_argument("--out", default=str(ROOT / "docs" / "screenshots"))
     parser.add_argument("--width", type=int, default=1440)
     parser.add_argument("--height", type=int, default=900)
@@ -116,35 +134,47 @@ def main() -> int:
         page.on("console", on_console)
         page.on("pageerror", lambda exc: problems.append(f"{current['url']}: page error: {exc}"))
 
-        current["url"] = "/accounts/login/"
-        page.goto(f"{base}/accounts/login/")
-        page.fill("#id_username", args.username)
-        page.fill("#id_password", args.password)
-        page.click("button[type=submit]")
-        page.wait_for_load_state("networkidle")
-        if "/accounts/login/" in page.url:
-            print("login failed: check the username and password", file=sys.stderr)
-            return 1
+        def login(username: str) -> bool:
+            context.clear_cookies()
+            current["url"] = "/accounts/login/"
+            page.goto(f"{base}/accounts/login/")
+            page.fill("#id_username", username)
+            page.fill("#id_password", args.password)
+            page.click("button[type=submit]")
+            page.wait_for_load_state("networkidle")
+            if "/accounts/login/" in page.url:
+                print(f"login failed for {username}: check the password", file=sys.stderr)
+                return False
+            return True
 
-        for name, path in PAGES:
-            current["url"] = path
-            response = page.goto(f"{base}{path}")
-            page.wait_for_load_state("networkidle")
-            status = response.status if response else 0
-            if status != 200:
-                problems.append(f"{path}: HTTP {status}")
-            target = out / f"{name}.png"
-            page.screenshot(path=str(target))
-            shown = target.relative_to(ROOT) if target.is_relative_to(ROOT) else target
-            print(f"{status} {path} -> {shown}")
-        for path in CHECK_ONLY:
-            current["url"] = path
-            response = page.goto(f"{base}{path}")
-            page.wait_for_load_state("networkidle")
-            status = response.status if response else 0
-            if status != 200:
-                problems.append(f"{path}: HTTP {status}")
-            print(f"{status} {path} (checked)")
+        def visit(pages: list[tuple[str, str]], checks: list[str]) -> None:
+            for name, path in pages:
+                current["url"] = path
+                response = page.goto(f"{base}{path}")
+                page.wait_for_load_state("networkidle")
+                status = response.status if response else 0
+                if status != 200:
+                    problems.append(f"{path}: HTTP {status}")
+                target = out / f"{name}.png"
+                page.screenshot(path=str(target))
+                shown = target.relative_to(ROOT) if target.is_relative_to(ROOT) else target
+                print(f"{status} {path} -> {shown}")
+            for path in checks:
+                current["url"] = path
+                response = page.goto(f"{base}{path}")
+                page.wait_for_load_state("networkidle")
+                status = response.status if response else 0
+                if status != 200:
+                    problems.append(f"{path}: HTTP {status}")
+                print(f"{status} {path} (checked)")
+
+        if not login(args.username):
+            return 1
+        visit(PAGES, CHECK_ONLY)
+        if args.admin_username:
+            if not login(args.admin_username):
+                return 1
+            visit(ADMIN_PAGES, ADMIN_CHECK_ONLY)
         browser.close()
 
     for problem in problems:

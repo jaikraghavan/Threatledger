@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Security keys{% endblock %}
+{% block head_scripts %}<script src="{% static 'js/webauthn.js' %}" defer></script>{% endblock %}
+{% block content %}
+<h1 class="mb-1 text-2xl font-semibold">Security keys</h1>
+<p class="mb-4 max-w-2xl text-sm text-slate-600">A FIDO2 security key or passkey (for example a YubiKey, Touch ID or Windows Hello) can replace the authenticator-app code when you sign in. It cannot be phished. You can also keep your authenticator app: <a class="text-brand-700 hover:underline" href="{% url 'accounts:mfa_setup' %}">two-factor settings</a>.</p>
+<section class="card max-w-2xl p-5"><h2 class="mb-3 font-semibold">Your keys ({{ keys|length }})</h2>
+  <ul class="divide-y divide-slate-100 text-sm">{% for k in keys %}<li class="flex items-center justify-between gap-2 py-2"><span><span class="font-medium">{{ k.name }}</span> <span class="text-xs text-slate-500">added {{ k.created_at|date:"Y-m-d" }}{% if k.last_used_at %} · last used {{ k.last_used_at|date:"Y-m-d" }}{% endif %}</span></span>
+    <form method="post">{% csrf_token %}<input type="hidden" name="remove" value="{{ k.pk }}"><button class="text-xs text-slate-500 hover:text-red-700" type="submit">Remove</button></form></li>
+  {% empty %}<li class="py-2 text-slate-500">No security keys yet.</li>{% endfor %}</ul>
+  <div class="mt-4 flex flex-wrap items-end gap-2 border-t border-slate-200 pt-4"><div><label class="label" for="key-name">Name</label><input id="key-name" class="field" maxlength="100" placeholder="e.g. YubiKey 5C"></div>
+    <button class="btn btn-primary" type="button" data-webauthn="register" data-options-url="{% url 'accounts:key_register_options' %}" data-submit-url="{% url 'accounts:key_register' %}">Add a security key</button></div>
+  <p id="webauthn-status" class="mt-2 text-xs text-slate-500" role="status"></p></section>
+{% endblock %}

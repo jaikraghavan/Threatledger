@@ -86,6 +86,8 @@ class Control(TimeStampedModel):
 
     objects = ControlQuerySet.as_manager()
 
+    custom = models.JSONField(default=dict, blank=True)  # org-defined fields (Phase 15)
+
     class Meta:
         ordering = ["ref"]
         constraints = [

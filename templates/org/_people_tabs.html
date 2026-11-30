@@ -1,0 +1,2 @@
+<h1 class="mb-1 text-2xl font-semibold">Users &amp; access</h1>
+<nav class="mb-4 mt-3 flex gap-4 border-b border-slate-200 text-sm" aria-label="Users and access">{% for key, label, url, on in tabs %}<a class="-mb-px border-b-2 px-1 pb-2 {% if on %}border-brand-600 font-medium text-slate-900{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}" href="{{ url }}"{% if on %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>

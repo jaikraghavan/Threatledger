@@ -51,6 +51,10 @@ DPDP Act wherever MFA is mapped.
   2.0) plus NIST OLIR and ENISA requirement mappings. Each keeps and shows its own copyright.
   Requirements with no control of their own get a status inferred from mapped requirements
   (equal/superset carry it over, subset/intersect give partial), shown as "with mappings".
+- **Identity and access:** single sign-on with OpenID Connect (PKCE, nonce, signed ID tokens) or
+  SAML 2.0 (signed assertions, no IdP-initiated logins), IdP groups mapped onto roles, SCIM 2.0
+  provisioning, FIDO2/WebAuthn security keys as a second factor, custom roles built from the
+  capability list, and custom fields on risks, assets, controls, third parties and findings.
 - **Reporting:** executive dashboard, printable board report and trend charts.
 - **Secure by default:** strict CSP, MFA, account lockout, hashed API tokens, an immutable
   hash-chained audit log, non-root read-only containers. See [SECURITY.md](SECURITY.md).
@@ -142,6 +146,27 @@ the importer below. Load your licensed text or any other framework with
 The file format is documented in `threatledger/frameworks/importer.py`. **All seeded content and
 mappings are indicative: verify them against the official text before relying on them in an audit.**
 
+## Single sign-on, SCIM and security keys
+
+Admins set these up under **Users & access**:
+
+- **OpenID Connect:** add a provider with its issuer URL and client ID. Put the client secret in
+  `.env` under the variable name you chose (it must start with `OIDC_`), and register the redirect
+  URI shown on the provider page with your IdP. ThreatLedger never stores the secret.
+- **SAML 2.0:** give your IdP the SP metadata URL shown on the provider page, then paste the IdP's
+  metadata. Assertions must be signed, and only responses to a sign-in that ThreatLedger started
+  are accepted.
+- **Accounts:** users are matched by a stored IdP subject, or the first time by email (limited to
+  the allowed domains). Unknown users are refused unless auto-provisioning is on with a default
+  role or a group mapping. IdP groups can set a user's role on every sign-in. Superusers can never
+  sign in through SSO. If **Trust IdP MFA** is on, ThreatLedger does not ask for a second factor
+  after SSO.
+- **SCIM 2.0:** issue a SCIM token (shown once) and give your IdP the base URL `/scim/v2`. Groups
+  correspond to the built-in roles; Admin is never granted or removed through SCIM. Deleting a
+  user deactivates them.
+- **Security keys:** each user adds keys under **Two-factor → Security keys**; they work alongside
+  or instead of an authenticator app.
+
 ## Backup and restore
 
 ```sh
@@ -170,7 +195,10 @@ passwords here.
 | `DOMAIN` | `localhost` | Public hostname; Caddy gets a Let's Encrypt certificate for it |
 | `HTTP_PORT` / `HTTPS_PORT` | `80` / `443` | Published ports |
 | `SITE_URL` | `https://$DOMAIN` | Absolute links in emails and vendor questionnaire links |
-| `MFA_REQUIRED_ROLES` | *(empty)* | Comma-separated roles that must use TOTP, e.g. `admin,risk_manager` |
+| `MFA_REQUIRED_ROLES` | *(empty)* | Comma-separated roles that must use a second factor (authenticator app or security key), e.g. `admin,risk_manager` |
+| `OIDC_<NAME>_SECRET` | none | Client secret of an OpenID Connect provider; the provider's settings page names the variable. Must start with `OIDC_` (or use `OIDC_<NAME>_SECRET_FILE`) |
+| `WEBAUTHN_RP_ID` | host of `SITE_URL` | Relying-party ID for security keys; changing it invalidates registered keys |
+| `XMLSEC_BINARY` | `xmlsec1` on `PATH` | Path to xmlsec1 for SAML signature checks (installed in the Docker image) |
 | `SESSION_IDLE_TIMEOUT` | `1800` | Seconds of inactivity before sign-out (`0` disables) |
 | `SESSION_COOKIE_AGE` | `28800` | Absolute session lifetime in seconds |
 | `AXES_FAILURE_LIMIT` / `AXES_COOLOFF_MINUTES` | `5` / `15` | Account lockout |

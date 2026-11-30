@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}SCIM token{% endblock %}
+{% block content %}
+{% include "org/_people_tabs.html" %}
+<section class="card max-w-3xl p-5"><h2 class="mb-1 font-semibold">SCIM token “{{ token.name }}”</h2>
+  <p class="mb-3 text-sm text-slate-600">Copy it now into your identity provider: it is shown once and stored only as a hash.</p>
+  <label class="label" for="raw">Token</label><input id="raw" class="field font-mono text-xs" value="{{ raw }}" readonly>
+  <a class="btn btn-secondary mt-4" href="{% url 'org:sso' %}">Done</a></section>
+{% endblock %}

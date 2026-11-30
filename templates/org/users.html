@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+{% include "org/_people_tabs.html" %}
+<p class="mb-3 text-sm text-slate-500">Members of the organisation. Accounts are created by single sign-on, SCIM, <code>manage.py seed</code> or the break-glass Django admin, and are deactivated rather than deleted so the audit trail stays intact.</p>
+<div class="card overflow-x-auto"><table class="data-table"><thead><tr><th scope="col">User</th><th scope="col">Role</th><th scope="col">Business units</th><th scope="col">Sign-in</th><th scope="col">Status</th></tr></thead>
+  <tbody class="divide-y divide-slate-100">{% for m, mfa, sso in rows %}<tr>
+    <td><a class="font-medium text-brand-700 hover:underline" href="{% url 'org:user_edit' m.pk %}">{{ m.user }}</a><div class="text-xs text-slate-500">{{ m.user.username }} · {{ m.user.email }}</div></td>
+    <td>{{ m.get_role_display }}{% if m.custom_role %}<div class="text-xs text-brand-700">custom: {{ m.custom_role.name }}</div>{% endif %}{% if m.user.is_superuser %}<div class="text-xs text-red-700">superuser</div>{% endif %}</td>
+    <td class="text-xs">{% for b in m.business_units.all %}{{ b.name }}{% if not forloop.last %}, {% endif %}{% empty %}All{% endfor %}</td>
+    <td class="text-xs">{% if sso %}SSO{% else %}Password{% endif %}{% if mfa %} · MFA{% endif %}</td>
+    <td>{% if m.user.is_active %}<span class="badge bg-green-100 text-green-800">Active</span>{% else %}<span class="badge bg-slate-100 text-slate-600">Deactivated</span>{% endif %}</td></tr>
+  {% endfor %}</tbody></table></div>
+{% endblock %}

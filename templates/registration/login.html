@@ -3,6 +3,7 @@
 {% block anon_content %}
 <div class="w-full max-w-sm">
   <div class="mb-6 flex items-center justify-center gap-2 text-xl font-semibold"><span class="inline-block h-7 w-7 rounded bg-brand-500" aria-hidden="true"></span> ThreatLedger</div>
+  {% include "partials/messages.html" %}
   <form method="post" class="card space-y-4 p-6" novalidate>
     {% csrf_token %}
     <h1 class="text-lg font-semibold">Sign in</h1>
@@ -11,6 +12,8 @@
     <div><label class="label" for="id_password">Password</label><input class="field" type="password" name="password" id="id_password" autocomplete="current-password" required></div>
     <input type="hidden" name="next" value="{{ next }}">
     <button type="submit" class="btn btn-primary w-full justify-center">Sign in</button>
+    {% if sso_providers %}<div class="flex items-center gap-2 text-xs text-slate-400" aria-hidden="true"><span class="h-px flex-1 bg-slate-200"></span>or<span class="h-px flex-1 bg-slate-200"></span></div>
+    {% for p in sso_providers %}<a class="btn btn-secondary w-full justify-center" href="{% url 'sso:start' p.slug %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in with {{ p.name }}</a>{% endfor %}{% endif %}
   </form>
 </div>
 {% endblock %}

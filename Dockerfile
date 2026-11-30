@@ -59,7 +59,7 @@ RUN set -eu; \
     gpg --dearmor -o /usr/share/keyrings/pgdg.gpg /tmp/pgdg.asc; \
     echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list; \
     apt-get update; \
-    apt-get install -y --no-install-recommends postgresql-client-16; \
+    apt-get install -y --no-install-recommends postgresql-client-16 xmlsec1; \
     apt-get purge -y curl gnupg; apt-get autoremove -y; \
     rm -rf /var/lib/apt/lists/* /tmp/pgdg.asc /root/.gnupg
 

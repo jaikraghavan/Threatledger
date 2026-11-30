@@ -1,0 +1,3 @@
+{% if rows %}{% if wrap %}<section class="card mt-6 p-5"><h2 class="mb-3 font-semibold">Additional fields</h2>{% endif %}
+<dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">{% for d, value, href in rows %}<div><dt class="text-xs text-slate-500">{{ d.label }}</dt><dd class="{% if d.kind == 'longtext' %}whitespace-pre-line{% endif %}">{% if not value %}<span class="text-slate-400">—</span>{% elif href %}<a class="text-brand-700 hover:underline" href="{{ href }}" rel="noopener noreferrer nofollow">{{ value }}</a>{% else %}{{ value }}{% endif %}</dd></div>{% endfor %}</dl>
+{% if wrap %}</section>{% endif %}{% endif %}

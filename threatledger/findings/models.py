@@ -87,6 +87,8 @@ class Finding(TimeStampedModel):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
 
+    custom = models.JSONField(default=dict, blank=True)  # org-defined fields (Phase 15)
+
     class Meta:
         ordering = ["-created_at", "-id"]
         constraints = [

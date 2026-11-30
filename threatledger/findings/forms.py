@@ -9,12 +9,13 @@ from threatledger.audits.services import visible_audits
 from threatledger.controls.models import Control
 from threatledger.core.forms import DATE, org_users, scoped_business_units, style_form
 from threatledger.frameworks.models import Requirement
+from threatledger.org.customfields import CustomFieldsMixin
 from threatledger.risks.services import visible_risks
 
 from .models import Finding, SecurityException
 
 
-class FindingForm(forms.ModelForm):
+class FindingForm(CustomFieldsMixin, forms.ModelForm):
     class Meta:
         model = Finding
         fields = [
@@ -62,6 +63,7 @@ class FindingForm(forms.ModelForm):
         f["requirement"].queryset = reqs  # type: ignore[attr-defined]
         f["requirement"].widget = forms.HiddenInput()
         style_form(self)
+        self.add_custom_fields(user)
 
 
 class OwnerFindingForm(forms.ModelForm):

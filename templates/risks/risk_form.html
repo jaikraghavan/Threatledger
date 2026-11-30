@@ -32,6 +32,10 @@
     {% include "partials/_field.html" with field=form.target_date %}
     {% include "partials/_field.html" with field=form.next_review_date %}
   </section>
+  {% if form.custom_defs %}<section class="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
+    <h2 class="font-semibold sm:col-span-2 lg:col-span-4">Additional fields</h2>
+    {% include "partials/_custom_form_fields.html" %}
+  </section>{% endif %}
   <div class="flex gap-2"><button type="submit" class="btn btn-primary">{% if risk %}Save changes{% else %}Create risk{% endif %}</button>
     <a class="btn btn-secondary" href="{% if risk %}{% url 'risks:detail' risk.ref %}{% else %}{% url 'risks:list' %}{% endif %}">Cancel</a></div>
 </form>

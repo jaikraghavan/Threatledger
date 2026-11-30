@@ -44,6 +44,7 @@ class DemoReport:
     quant: int = 0
     ebios: int = 0
     libraries: int = 0
+    access: int = 0
 
 
 def _days(n: int | None) -> Any:
@@ -165,6 +166,7 @@ def seed_demo(org: Organisation, path: Path = DEMO_FILE) -> DemoReport:
     seed_processes(org, data, users, assets, controls, report)
     seed_methods(org, data, users, controls, report)
     seed_libraries(org, data, users, report)
+    seed_access(org, users, report)
     take_snapshots(org)
     return report
 
@@ -857,3 +859,82 @@ def seed_libraries(
         fw = Framework.objects.filter(code=code).first()
         if fw is not None:
             fw_services.set_adoption(fw, user=users["admin"], adopted=True)
+
+
+DEMO_CUSTOM_FIELDS = [
+    # target, key, label, kind, choices
+    ("risk", "cost_centre", "Cost centre", "text", []),
+    ("risk", "regulatory_driver", "Regulatory driver", "choice", ["DORA", "NIS2", "GDPR", "None"]),
+    ("control", "tooling", "Tooling", "text", []),
+]
+DEMO_RISK_VALUES = [
+    {"cost_centre": "IT-OPS-110", "regulatory_driver": "DORA"},
+    {"cost_centre": "SEC-200", "regulatory_driver": "NIS2"},
+    {"cost_centre": "FIN-310", "regulatory_driver": "GDPR"},
+]
+
+
+def seed_access(org: Organisation, users: dict[str, User], report: DemoReport) -> None:
+    """Phase 15: custom fields with a few values, a custom role and a (disabled) OIDC provider."""
+    from threatledger.accounts import admin_services
+    from threatledger.accounts.models import CustomRole, IdentityProvider
+    from threatledger.org import services as org_services
+    from threatledger.org.models import CustomField
+    from threatledger.risks import services as risk_services
+    from threatledger.risks.models import Risk
+
+    admin, rm = users["admin"], users["riskmanager"]
+    for order, (target, key, label, kind, choices) in enumerate(DEMO_CUSTOM_FIELDS):
+        if not CustomField.objects.filter(organisation=org, target=target, key=key).exists():
+            org_services.save_custom_field(
+                None,
+                user=admin,
+                data={
+                    "target": target,
+                    "key": key,
+                    "label": label,
+                    "kind": kind,
+                    "choices": choices,
+                    "order": order,
+                    "active": True,
+                },
+            )
+            report.access += 1
+    risks = Risk.objects.filter(organisation=org, custom={}).order_by("ref")[
+        : len(DEMO_RISK_VALUES)
+    ]
+    for risk, values in zip(risks, DEMO_RISK_VALUES, strict=False):
+        risk_services.update_risk(risk, user=rm, data={"custom": values}, reason="Demo data")
+    if not CustomRole.objects.filter(organisation=org, name="Third-party risk desk").exists():
+        admin_services.save_role(
+            None,
+            user=admin,
+            name="Third-party risk desk",
+            description="Vendor onboarding and reassessments; read-only elsewhere.",
+            caps=[
+                "view_dashboard",
+                "view_risks",
+                "view_controls",
+                "view_vendors",
+                "manage_vendors",
+            ],
+        )
+        report.access += 1
+    if not IdentityProvider.objects.filter(slug="halcyon-entra").exists():
+        env_name = "OIDC_HALCYON_SECRET"  # the variable's name only; no secret is set here
+        admin_services.save_provider(
+            None,
+            user=admin,
+            data={
+                "slug": "halcyon-entra",
+                "name": "Halcyon Entra ID",
+                "kind": IdentityProvider.Kind.OIDC,
+                "enabled": False,
+                "issuer": "https://login.halcyon-freight.example/v2.0",
+                "client_id": "threatledger-demo",
+                "client_secret_env": env_name,
+                "allowed_domains": "halcyon-freight.example",
+                "role_mapping": {"GRC-Risk": "risk_manager", "GRC-Audit": "auditor"},
+            },
+        )
+        report.access += 1

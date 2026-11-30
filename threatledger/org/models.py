@@ -93,3 +93,56 @@ def tree(organisation_id: int) -> list[tuple[BusinessUnit, int]]:
 
     walk(None, 0)
     return out
+
+
+class CustomField(models.Model):
+    """An organisation-defined extra field on a register object (Phase 15).
+
+    Values live in the target object's ``custom`` JSON column keyed by ``key``; the
+    definition only describes how to edit, validate and show them. Deleting or
+    deactivating a definition never touches stored values.
+    """
+
+    class Target(models.TextChoices):
+        RISK = "risk", "Risk"
+        ASSET = "asset", "Asset"
+        CONTROL = "control", "Control"
+        ENTITY = "entity", "Third party"
+        FINDING = "finding", "Finding"
+
+    class Kind(models.TextChoices):
+        TEXT = "text", "Text"
+        LONGTEXT = "longtext", "Long text"
+        NUMBER = "number", "Number"
+        DATE = "date", "Date"
+        BOOLEAN = "boolean", "Yes / no"
+        CHOICE = "choice", "Choice"
+        URL = "url", "Link"
+
+    organisation = models.ForeignKey(
+        Organisation, on_delete=models.CASCADE, related_name="custom_fields"
+    )
+    target = models.CharField(max_length=16, choices=Target.choices)
+    key = models.SlugField(
+        max_length=40,
+        help_text="Stable identifier used in exports and the API. Cannot be changed later.",
+    )
+    label = models.CharField(max_length=100)
+    kind = models.CharField(max_length=16, choices=Kind.choices, default=Kind.TEXT)
+    choices = models.JSONField(default=list, blank=True)
+    required = models.BooleanField(default=False)
+    help_text = models.CharField(max_length=200, blank=True)
+    order = models.PositiveSmallIntegerField(default=0)
+    active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["target", "order", "label"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "target", "key"], name="uniq_custom_field_key"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_target_display()}: {self.label}"

@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from threatledger.core.forms import DATE, org_users
 from threatledger.core.forms import style_form as _style
+from threatledger.org.customfields import CustomFieldsMixin
 
 from .models import Control, ControlTest, Evidence, TestResult
 
@@ -21,7 +22,7 @@ class _EffectivenessMixin(forms.ModelForm):
     )
 
 
-class ControlForm(_EffectivenessMixin):
+class ControlForm(CustomFieldsMixin, _EffectivenessMixin):
     class Meta:
         model = Control
         fields = [
@@ -41,6 +42,7 @@ class ControlForm(_EffectivenessMixin):
         super().__init__(*args, **kwargs)
         self.fields["owner"].queryset = org_users(user)  # type: ignore[attr-defined]
         _style(self)
+        self.add_custom_fields(user)
 
     def data_for_service(self) -> dict[str, Any]:
         return dict(self.cleaned_data)

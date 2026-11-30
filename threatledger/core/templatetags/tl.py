@@ -89,3 +89,11 @@ _TONE_OF = {
 def tone(value: Any) -> str:
     """CSS classes for a status/severity badge, e.g. ``<span class="badge {{ s|tone }}">``."""
     return _TONES[_TONE_OF.get(str(value), "slate")]
+
+
+@register.inclusion_tag("partials/_custom_fields.html")
+def custom_fields(obj: Any, wrap: bool = True) -> dict[str, Any]:
+    """``{% custom_fields risk %}``: the org's active custom fields and their values."""
+    from threatledger.org.customfields import values_for
+
+    return {"rows": values_for(obj), "wrap": wrap}

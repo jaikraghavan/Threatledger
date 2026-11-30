@@ -27,6 +27,7 @@ class VendorError(ValueError):
 
 NOISE = ("updated_at", "created_at", "updated_by", "created_by")
 ENTITY_FIELDS = (
+    "custom",
     "name",
     "legal_name",
     "lei",

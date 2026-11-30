@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Single sign-on & SCIM{% endblock %}
+{% block content %}
+{% include "org/_people_tabs.html" %}
+<section class="card p-5"><div class="mb-3 flex flex-wrap items-end justify-between gap-2"><div><h2 class="font-semibold">Identity providers</h2><p class="text-xs text-slate-500">OpenID Connect or SAML 2.0. Client secrets are read from environment variables, never stored in ThreatLedger.</p></div><a class="btn btn-primary" href="{% url 'org:provider_create' %}">Add provider</a></div>
+  <ul class="divide-y divide-slate-100 text-sm">{% for p, ok in providers %}<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span><a class="font-medium text-brand-700 hover:underline" href="{% url 'org:provider_edit' p.pk %}">{{ p.name }}</a> <span class="text-xs text-slate-500">{{ p.get_kind_display }} · /sso/{{ p.slug }}/</span></span>
+    <span class="flex gap-2">{% if p.kind == "oidc" %}{% if ok %}<span class="badge bg-green-100 text-green-800">secret set</span>{% else %}<span class="badge bg-red-100 text-red-800">secret {{ p.client_secret_env }} missing</span>{% endif %}{% endif %}{% if p.enabled %}<span class="badge bg-green-100 text-green-800">Enabled</span>{% else %}<span class="badge bg-slate-100 text-slate-600">Disabled</span>{% endif %}</span></li>
+  {% empty %}<li class="py-2 text-slate-500">No identity providers.</li>{% endfor %}</ul></section>
+<section class="card mt-6 p-5"><h2 class="font-semibold">SCIM provisioning</h2>
+  <p class="mb-3 text-xs text-slate-500">Base URL for your identity provider: <code class="font-mono">{{ scim_base }}</code>. Groups map to the built-in roles; removing a user deactivates them.</p>
+  <ul class="divide-y divide-slate-100 text-sm">{% for t in tokens %}<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span>{{ t }} <span class="text-xs text-slate-500">default role {{ t.get_default_role_display }} · expires {{ t.expires_at|date:"Y-m-d" }}{% if t.last_used_at %} · last used {{ t.last_used_at|date:"Y-m-d H:i" }}{% endif %}</span></span>
+    {% if t.is_active %}<form method="post" action="{% url 'org:scim_revoke' t.pk %}">{% csrf_token %}<button class="text-xs text-slate-500 hover:text-red-700" type="submit">Revoke</button></form>{% else %}<span class="badge bg-slate-100 text-slate-600">{% if t.revoked_at %}revoked{% else %}expired{% endif %}</span>{% endif %}</li>
+  {% empty %}<li class="py-2 text-slate-500">No SCIM tokens.</li>{% endfor %}</ul>
+  <form method="post" action="{% url 'org:scim_issue' %}" class="mt-4 flex flex-wrap items-end gap-2 border-t border-slate-200 pt-4">{% csrf_token %}
+    <div><label class="label" for="sname">Name</label><input id="sname" name="name" class="field" maxlength="100" placeholder="Entra ID"></div>
+    <div><label class="label" for="sdays">Valid for (days)</label><input id="sdays" name="days" type="number" min="1" max="730" value="365" class="field w-28"></div>
+    <div><label class="label" for="srole">Default role</label><select id="srole" name="role" class="field">{% for v, l in roles %}<option value="{{ v }}"{% if v == "viewer" %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <button class="btn btn-secondary" type="submit">Issue SCIM token</button></form></section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Custom roles{% endblock %}
+{% block content %}
+{% include "org/_people_tabs.html" %}
+<div class="mb-3 flex flex-wrap items-end justify-between gap-2"><p class="max-w-2xl text-sm text-slate-500">A custom role is a named set of capabilities. A member with a custom role gets exactly those capabilities instead of their built-in role's (business-unit limits still apply).</p><a class="btn btn-primary" href="{% url 'org:role_create' %}">New custom role</a></div>
+<div class="card overflow-x-auto"><table class="data-table"><thead><tr><th scope="col">Custom role</th><th scope="col">Capabilities</th><th scope="col">Members</th></tr></thead>
+  <tbody class="divide-y divide-slate-100">{% for r in custom %}<tr><td><a class="font-medium text-brand-700 hover:underline" href="{% url 'org:role_edit' r.pk %}">{{ r.name }}</a><div class="text-xs text-slate-500">{{ r.description }}</div></td><td class="text-xs">{{ r.capabilities|length }}</td><td>{{ r.members.all|length }}</td></tr>
+  {% empty %}<tr><td colspan="3" class="text-slate-500">No custom roles.</td></tr>{% endfor %}</tbody></table></div>
+<h2 class="mt-8 mb-2 font-semibold">Built-in roles</h2>
+<div class="grid gap-3 md:grid-cols-2">{% for r, caps in builtin %}<details class="card p-4 text-sm"><summary class="cursor-pointer font-medium">{{ r.label }} <span class="text-xs text-slate-500">({{ caps|length }} capabilities)</span></summary><p class="mt-2 text-xs text-slate-600">{{ caps|join:", " }}</p></details>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ m.user }}{% endblock %}
+{% block content %}
+{% include "org/_people_tabs.html" %}
+<h2 class="text-xl font-semibold">{{ m.user }}</h2><p class="mb-4 text-sm text-slate-500">{{ m.user.username }} · {{ m.user.email }} · {% if m.user.is_active %}active{% else %}deactivated{% endif %}</p>
+<div class="grid gap-6 lg:grid-cols-3">
+<form method="post" class="card space-y-4 p-5 lg:col-span-2">{% csrf_token %}
+  <div class="grid gap-4 sm:grid-cols-2"><div><label class="label" for="role">Built-in role</label><select id="role" name="role" class="field">{% for v, l in roles %}<option value="{{ v }}"{% if v == m.role %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div><label class="label" for="custom_role">Custom role (replaces the built-in capabilities)</label><select id="custom_role" name="custom_role" class="field"><option value="">None</option>{% for r in custom_roles %}<option value="{{ r.pk }}"{% if m.custom_role_id == r.pk %} selected{% endif %}>{{ r.name }}</option>{% endfor %}</select></div></div>
+  <fieldset><legend class="label">Limit to business units (empty = whole organisation)</legend><div class="grid gap-1 text-sm sm:grid-cols-3">{% for b in units %}<label class="flex items-center gap-2"><input type="checkbox" name="business_units" value="{{ b.pk }}" class="rounded border-slate-300"{% if b.pk in selected_units %} checked{% endif %}> {{ b.name }}</label>{% empty %}<span class="text-slate-500">No business units.</span>{% endfor %}</div></fieldset>
+  <button class="btn btn-primary" type="submit">Save</button></form>
+<aside class="space-y-4"><section class="card p-5 text-sm"><h3 class="mb-2 font-semibold">Sign-in</h3>
+  <ul class="space-y-1">{% for i in identities %}<li>{{ i.provider.name }} <span class="text-xs text-slate-500">{{ i.subject|truncatechars:30 }}{% if i.last_login_at %} · {{ i.last_login_at|date:"Y-m-d" }}{% endif %}</span></li>{% empty %}<li class="text-slate-500">No single sign-on link.</li>{% endfor %}</ul>
+  <p class="mt-2 text-xs text-slate-500">Authenticator app: {{ totp|yesno:"yes,no" }} · security keys: {{ keys }}</p></section>
+  <form method="post" class="card p-5">{% csrf_token %}{% if m.user.is_active %}<input type="hidden" name="action" value="deactivate"><button class="btn btn-secondary" type="submit">Deactivate account</button><p class="mt-2 text-xs text-slate-500">Signs the user out everywhere and disables their API tokens.</p>{% else %}<input type="hidden" name="action" value="activate"><button class="btn btn-secondary" type="submit">Reactivate account</button>{% endif %}</form></aside>
+</div>
+{% endblock %}

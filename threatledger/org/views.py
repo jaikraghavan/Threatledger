@@ -12,8 +12,8 @@ from threatledger.accounts.permissions import access, current_organisation
 from threatledger.accounts.roles import Cap
 
 from . import services
-from .forms import BusinessUnitForm
-from .models import BusinessUnit, tree
+from .forms import BusinessUnitForm, CustomFieldForm
+from .models import BusinessUnit, CustomField, tree
 
 INDENT = ("", "pl-6", "pl-12", "pl-18", "pl-24")
 
@@ -92,3 +92,42 @@ def workflow(request: HttpRequest) -> HttpResponse:
         return redirect("org:workflow")
     rows = [(key, label, org.workflow(key)) for key, label in services.WORKFLOW_LABELS.items()]
     return render(request, "org/workflow.html", {"rows": rows})
+
+
+# ----------------------------------------------------------------------------- custom fields
+@access(Cap.MANAGE_SETTINGS)
+def custom_fields(request: HttpRequest) -> HttpResponse:
+    org = current_organisation(request.user)
+    grouped = [
+        (label, list(CustomField.objects.filter(organisation=org, target=value)))
+        for value, label in CustomField.Target.choices
+    ]
+    return render(request, "org/custom_fields.html", {"grouped": grouped})
+
+
+@access(Cap.MANAGE_SETTINGS)
+def custom_field_form(request: HttpRequest, pk: int | None = None) -> HttpResponse:
+    org = current_organisation(request.user)
+    field = get_object_or_404(CustomField, pk=pk, organisation=org) if pk else None
+    initial = {} if field else {"target": request.GET.get("target") or "risk"}
+    form = CustomFieldForm(request.POST or None, instance=field, initial=initial)
+    if request.method == "POST" and request.POST.get("action") == "delete" and field:
+        services.delete_custom_field(field, user=request.user)
+        messages.success(request, f"Custom field “{field.label}” deleted. Stored values are kept.")
+        return redirect("org:custom_fields")
+    if request.method == "POST" and form.is_valid():
+        try:
+            saved = services.save_custom_field(
+                CustomField.objects.get(pk=field.pk) if field else None,
+                user=request.user,
+                data=form.service_data(),
+            )
+        except ValidationError as exc:
+            for name, errs in exc.message_dict.items():
+                form.add_error(name if name in form.fields else None, errs)
+        except services.OrgError as exc:
+            form.add_error(None, str(exc))
+        else:
+            messages.success(request, f"Custom field “{saved.label}” saved.")
+            return redirect("org:custom_fields")
+    return render(request, "org/custom_field_form.html", {"form": form, "field": field})

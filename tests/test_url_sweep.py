@@ -24,6 +24,12 @@ ALLOWED_PUBLIC = {
     # Phase 10: external questionnaire respondents (secret, expiring, hashed link tokens).
     "respond:start",
     "respond:form",
+    # Phase 15: single sign-on runs before there is a session (state/nonce/PKCE, signed
+    # assertions, rate-limited); metadata is public by design.
+    "sso:start",
+    "sso:oidc_callback",
+    "sso:saml_acs",
+    "sso:saml_metadata",
 }
 
 

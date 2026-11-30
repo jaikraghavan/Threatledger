@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{% if role %}{{ role.name }}{% else %}New custom role{% endif %}{% endblock %}
+{% block content %}
+{% include "org/_people_tabs.html" %}
+<form method="post" class="card max-w-4xl space-y-4 p-5">{% csrf_token %}
+  {% if errors %}<div class="rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <div class="grid gap-4 sm:grid-cols-2"><div><label class="label" for="name">Name</label><input id="name" name="name" class="field" maxlength="100" required value="{{ name }}"></div>
+    <div><label class="label" for="description">Description</label><input id="description" name="description" class="field" maxlength="300" value="{{ description }}"></div></div>
+  {% for title, caps in groups %}<fieldset><legend class="label">{{ title }}</legend><div class="grid gap-1 text-sm sm:grid-cols-3">{% for value, label, on in caps %}<label class="flex items-center gap-2"><input type="checkbox" name="capabilities" value="{{ value }}" class="rounded border-slate-300"{% if on %} checked{% endif %}> {{ label }}</label>{% endfor %}</div></fieldset>{% endfor %}
+  <div class="flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% url 'org:roles' %}">Cancel</a>
+    {% if role %}<button class="btn btn-secondary ml-auto" type="submit" name="action" value="delete" formnovalidate>Delete role</button>{% endif %}</div></form>
+{% endblock %}

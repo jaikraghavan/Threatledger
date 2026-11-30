@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     "threatledger.resilience",
     "threatledger.quant",
     "threatledger.ebios",
+    "threatledger.scim",
     "threatledger.api",
 ]
 
@@ -320,6 +321,13 @@ EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="threatledger@localhost")
 # Absolute base URL used in emails (no trailing slash).
 SITE_URL = env.str("SITE_URL", default="http://localhost:8000")
+
+# ------------------------------------------------------------------ identity (Phase 15)
+# Security keys are bound to this relying-party ID (default: the SITE_URL host). Changing it
+# later invalidates every registered key.
+WEBAUTHN_RP_ID = env.str("WEBAUTHN_RP_ID", default="")
+# SAML signature checks use xmlsec1; found on PATH unless set here.
+XMLSEC_BINARY = env.str("XMLSEC_BINARY", default="") or None
 
 # ------------------------------------------------------------------ logging
 LOG_LEVEL = env.str("LOG_LEVEL", default="INFO")

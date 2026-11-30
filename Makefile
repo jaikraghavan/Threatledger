@@ -72,8 +72,19 @@ typecheck:
 security:
 	@mkdir -p .bin
 	$(UV) run bandit -c pyproject.toml -r threatledger config
-	$(UV) export --frozen --no-dev --no-hashes --format requirements-txt -o .bin/requirements-audit.txt >/dev/null
-	$(UV) run pip-audit -r .bin/requirements-audit.txt --progress-spinner off
+	$(UV) export --frozen --no-dev --no-hashes --format requirements-txt -o .bin/requirements-all.txt >/dev/null
+	@# Audit exactly the pinned versions that ship (Linux/Docker). Pins that exist only for
+	@# Intel-Mac dev workstations (no newer wheels there) are audited separately as a warning.
+	@grep -v "platform_machine == 'x86_64' and sys_platform == 'darwin'" .bin/requirements-all.txt \
+	  | sed 's/ ;.*//' | grep -Ev '^(#|-e|\.|$$)' > .bin/requirements-audit.txt
+	$(UV) run pip-audit -r .bin/requirements-audit.txt --no-deps --disable-pip --progress-spinner off
+	@grep "platform_machine == 'x86_64' and sys_platform == 'darwin'" .bin/requirements-all.txt \
+	  | sed 's/ ;.*//' > .bin/requirements-intel-mac.txt || true
+	@if [ -s .bin/requirements-intel-mac.txt ]; then \
+	  echo "Intel-Mac-only pins (dev workstations, not shipped):"; \
+	  $(UV) run pip-audit -r .bin/requirements-intel-mac.txt --no-deps --disable-pip \
+	    --progress-spinner off || echo "WARNING: upgrade this workstation or use Docker; production is unaffected."; \
+	fi
 
 check: lint typecheck cov security   ## everything CI runs except the Docker build
 

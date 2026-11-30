@@ -99,6 +99,8 @@ class Entity(TimeStampedModel):
     external_rating_date = models.DateField(null=True, blank=True)
     risks = models.ManyToManyField(Risk, blank=True, related_name="vendors")
 
+    custom = models.JSONField(default=dict, blank=True)  # org-defined fields (Phase 15)
+
     class Meta:
         ordering = ["name"]
         verbose_name_plural = "entities"

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if provider %}{{ provider.name }}{% else %}New identity provider{% endif %}{% endblock %}
+{% block content %}
+{% include "org/_people_tabs.html" %}
+{% if urls %}<section class="card mb-4 max-w-4xl p-5 text-sm"><h2 class="mb-2 font-semibold">Give these to your identity provider</h2><dl class="space-y-1">{% for k, v in urls.items %}<div><dt class="text-xs text-slate-500">{{ k }}</dt><dd><code class="font-mono text-xs">{{ v }}</code></dd></div>{% endfor %}</dl></section>{% endif %}
+<form method="post" class="card grid max-w-4xl gap-4 p-5 sm:grid-cols-2" novalidate>{% csrf_token %}
+  <div class="sm:col-span-2">{% include "partials/_form_errors.html" %}</div>
+  {% include "partials/_field.html" with field=form.name %}{% include "partials/_field.html" with field=form.slug %}
+  {% include "partials/_field.html" with field=form.kind %}{% include "partials/_field.html" with field=form.enabled %}
+  <fieldset class="grid gap-4 sm:col-span-2 sm:grid-cols-2"><legend class="label">OpenID Connect</legend>{% include "partials/_field.html" with field=form.issuer %}{% include "partials/_field.html" with field=form.client_id %}{% include "partials/_field.html" with field=form.client_secret_env %}{% include "partials/_field.html" with field=form.scopes %}</fieldset>
+  <fieldset class="sm:col-span-2"><legend class="label">SAML 2.0</legend>{% include "partials/_field.html" with field=form.idp_metadata_xml %}</fieldset>
+  <fieldset class="grid gap-4 sm:col-span-2 sm:grid-cols-3"><legend class="label">Attributes</legend>{% include "partials/_field.html" with field=form.email_attribute %}{% include "partials/_field.html" with field=form.name_attribute %}{% include "partials/_field.html" with field=form.groups_attribute %}</fieldset>
+  {% include "partials/_field.html" with field=form.allowed_domains %}{% include "partials/_field.html" with field=form.default_role %}
+  {% include "partials/_field.html" with field=form.auto_provision %}{% include "partials/_field.html" with field=form.trust_idp_mfa %}
+  {% include "partials/_field.html" with field=form.role_mapping_text class="sm:col-span-2" %}
+  <div class="flex gap-2 sm:col-span-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% url 'org:sso' %}">Cancel</a></div></form>
+{% endblock %}

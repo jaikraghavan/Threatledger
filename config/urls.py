@@ -8,6 +8,8 @@ restrict_admin_to_superusers(admin.site)
 urlpatterns = [
     path("", include("threatledger.core.urls")),
     path("accounts/", include("threatledger.accounts.urls")),
+    path("sso/", include("threatledger.accounts.sso_urls")),
+    path("scim/v2/", include("threatledger.scim.urls")),
     path("audit/", include("threatledger.audit.urls")),
     path("attack/", include("threatledger.attack.urls")),
     path("risks/", include("threatledger.risks.urls")),

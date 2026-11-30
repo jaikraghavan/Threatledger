@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if field %}{{ field.label }}{% else %}New custom field{% endif %}{% endblock %}
+{% block content %}
+<nav class="mb-3 text-sm text-slate-500" aria-label="Breadcrumb"><a class="hover:underline" href="{% url 'org:custom_fields' %}">Custom fields</a></nav>
+<h1 class="mb-4 text-2xl font-semibold">{% if field %}{{ field.label }}{% else %}New custom field{% endif %}</h1>
+<form method="post" class="card grid max-w-3xl gap-4 p-5 sm:grid-cols-2" novalidate>{% csrf_token %}
+  <div class="sm:col-span-2">{% include "partials/_form_errors.html" %}</div>
+  {% include "partials/_field.html" with field=form.target %}{% include "partials/_field.html" with field=form.key %}
+  {% include "partials/_field.html" with field=form.label %}{% include "partials/_field.html" with field=form.kind %}
+  {% include "partials/_field.html" with field=form.choices_text class="sm:col-span-2" %}
+  {% include "partials/_field.html" with field=form.help_text class="sm:col-span-2" %}
+  {% include "partials/_field.html" with field=form.order %}<div class="space-y-2">{% include "partials/_field.html" with field=form.required %}{% include "partials/_field.html" with field=form.active %}</div>
+  <div class="flex flex-wrap gap-2 sm:col-span-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% url 'org:custom_fields' %}">Cancel</a>
+    {% if field %}<button class="btn btn-secondary ml-auto" type="submit" name="action" value="delete" formnovalidate>Delete definition</button>{% endif %}</div>
+  {% if field %}<p class="text-xs text-slate-500 sm:col-span-2">Deleting or hiding a definition keeps the values already stored on objects; re-creating the same key shows them again.</p>{% endif %}
+</form>
+{% endblock %}

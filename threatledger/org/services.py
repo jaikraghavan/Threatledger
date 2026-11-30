@@ -108,3 +108,70 @@ def set_workflow(org: Any, *, user: Any, values: dict[str, bool]) -> None:
     org.save(update_fields=["settings"])
     if changes:
         record(Action.UPDATE, org, actor=user, changes=changes)
+
+
+# ----------------------------------------------------------------------------- custom fields
+MAX_CUSTOM_FIELDS = 30  # per target, keeps forms and exports usable
+
+
+def _clean_choices(kind: str, raw: Any) -> list[str]:
+    from .models import CustomField
+
+    if kind != CustomField.Kind.CHOICE:
+        return []
+    items = raw if isinstance(raw, list) else str(raw or "").splitlines()
+    seen: list[str] = []
+    for item in items:
+        text = str(item).strip()[:100]
+        if text and text not in seen:
+            seen.append(text)
+    if not seen:
+        raise ValidationError({"choices": "List at least one choice, one per line."})
+    if len(seen) > 100:
+        raise ValidationError({"choices": "At most 100 choices."})
+    return seen
+
+
+@transaction.atomic
+def save_custom_field(field: Any, *, user: Any, data: dict[str, Any]) -> Any:
+    """Create (``field`` None) or update a custom field definition. ``key`` and ``target``
+    are fixed once created so stored values never become orphaned by a rename."""
+    from .models import CustomField
+
+    if not can(user, Cap.MANAGE_SETTINGS):
+        raise OrgError("Only administrators can change custom fields.")
+    org = current_organisation(user)
+    creating = field is None
+    if creating:
+        field = CustomField(organisation=org, target=data["target"], key=data["key"])
+        if (
+            CustomField.objects.filter(organisation=org, target=field.target).count()
+            >= MAX_CUSTOM_FIELDS
+        ):
+            raise OrgError(f"At most {MAX_CUSTOM_FIELDS} custom fields per object type.")
+        if CustomField.objects.filter(
+            organisation=org, target=field.target, key=field.key
+        ).exists():
+            raise ValidationError({"key": "This key is already used for this object type."})
+    before = {} if creating else snapshot(field)
+    for name in ("label", "kind", "required", "help_text", "order", "active"):
+        if name in data:
+            setattr(field, name, data[name])
+    field.choices = _clean_choices(field.kind, data.get("choices", field.choices))
+    field.full_clean(exclude=["organisation"])
+    field.save()
+    changes = diff(before, snapshot(field))
+    changes.pop("created_at", None)
+    if changes:
+        record(Action.CREATE if creating else Action.UPDATE, field, actor=user, changes=changes)
+    return field
+
+
+@transaction.atomic
+def delete_custom_field(field: Any, *, user: Any) -> None:
+    """Remove a definition. Stored values stay in each object's ``custom`` JSON (and its
+    audit history); re-creating the same key brings them back."""
+    if not can(user, Cap.MANAGE_SETTINGS):
+        raise OrgError("Only administrators can change custom fields.")
+    record(Action.DELETE, field, actor=user, changes=diff(snapshot(field), {}))
+    field.delete()

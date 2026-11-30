@@ -166,6 +166,8 @@ class Asset(TimeStampedModel):
     )
     archived_at = models.DateTimeField(null=True, blank=True)
 
+    custom = models.JSONField(default=dict, blank=True)  # org-defined fields (Phase 15)
+
     class Meta:
         ordering = ["name"]
         constraints = [
@@ -269,6 +271,8 @@ class Risk(TimeStampedModel):
     )
 
     objects = RiskQuerySet.as_manager()
+
+    custom = models.JSONField(default=dict, blank=True)  # org-defined fields (Phase 15)
 
     class Meta:
         ordering = ["ref"]

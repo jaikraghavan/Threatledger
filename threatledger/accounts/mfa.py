@@ -19,12 +19,22 @@ RECOVERY_CODES = 10
 
 
 SESSION_FLAG = "_tl_mfa"
+KEY_VERIFIED_FLAG = "_tl_key_ok"  # set after a successful security-key (WebAuthn) assertion
 
 
 def has_mfa(user: Any) -> bool:
-    return bool(
-        user.is_authenticated and TOTPDevice.objects.filter(user=user, confirmed=True).exists()
+    if not user.is_authenticated:
+        return False
+    from .models import SecurityKey
+
+    return (
+        TOTPDevice.objects.filter(user=user, confirmed=True).exists()
+        or SecurityKey.objects.filter(user=user).exists()
     )
+
+
+def has_totp(user: Any) -> bool:
+    return bool(TOTPDevice.objects.filter(user=user, confirmed=True).exists())
 
 
 def session_has_mfa(request: Any) -> bool:

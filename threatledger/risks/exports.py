@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import csv
 import io
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from datetime import date, datetime
 from typing import Any
 
 from django.db.models import QuerySet
+
+from threatledger.org.customfields import display
+from threatledger.org.models import CustomField
 
 from .models import Risk, RiskMatrix
 
@@ -58,7 +61,13 @@ def neutralise(value: Any) -> Any:
     return text
 
 
-def rows(risks: QuerySet[Risk], matrix: RiskMatrix) -> Iterator[list[Any]]:
+def headers(custom: Sequence[CustomField] = ()) -> list[str]:
+    return [label for _, label in COLUMNS] + [d.label for d in custom]
+
+
+def rows(
+    risks: QuerySet[Risk], matrix: RiskMatrix, custom: Sequence[CustomField] = ()
+) -> Iterator[list[Any]]:
     qs = risks.select_related("owner", "business_unit").prefetch_related(
         "assets", "techniques", "controls"
     )
@@ -86,24 +95,32 @@ def rows(risks: QuerySet[Risk], matrix: RiskMatrix) -> Iterator[list[Any]]:
             "controls": "; ".join(c.ref for c in r.controls.all()),
             "scenario": r.scenario,
         }
-        yield [neutralise(record[key]) for key, _ in COLUMNS]
+        stored = r.custom or {}
+        extra = [_custom_cell(d, stored.get(d.key)) for d in custom]
+        yield [neutralise(record[key]) for key, _ in COLUMNS] + extra
+
+
+def _custom_cell(d: CustomField, value: Any) -> Any:
+    if d.kind == CustomField.Kind.NUMBER and isinstance(value, int | float):
+        return value
+    return neutralise(display(d, value))
 
 
 def _iso(value: Any) -> Any:
     return value.isoformat() if isinstance(value, date | datetime) else value
 
 
-def to_csv(data: Iterable[list[Any]]) -> bytes:
+def to_csv(data: Iterable[list[Any]], header: Sequence[str] | None = None) -> bytes:
     buffer = io.StringIO()
     writer = csv.writer(buffer, quoting=csv.QUOTE_ALL)
-    writer.writerow([label for _, label in COLUMNS])
+    writer.writerow([neutralise(h) for h in (header or headers())])
     for row in data:
         writer.writerow([_iso(v) for v in row])
     # UTF-8 BOM so Excel opens non-ASCII text correctly.
     return ("﻿" + buffer.getvalue()).encode("utf-8")
 
 
-def to_xlsx(data: Iterable[list[Any]]) -> bytes:
+def to_xlsx(data: Iterable[list[Any]], header: Sequence[str] | None = None) -> bytes:
     from openpyxl import Workbook
     from openpyxl.cell.cell import TYPE_STRING
     from openpyxl.styles import Font
@@ -111,7 +128,7 @@ def to_xlsx(data: Iterable[list[Any]]) -> bytes:
     wb = Workbook()
     ws = wb.active
     ws.title = "Risk register"
-    ws.append([label for _, label in COLUMNS])
+    ws.append([neutralise(h) for h in (header or headers())])
     for cell in ws[1]:
         cell.font = Font(bold=True)
     for row in data:
