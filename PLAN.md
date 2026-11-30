@@ -586,7 +586,7 @@ Each phase is one release with the same rules as Phases 1–7: tests and linters
   loss-exceedance curves, comparing several treatment hypotheses. Pure-Python stdlib, no numpy.
 - Risk trajectory and projection.
 
-**Phase 14: Framework library & mapping engine**
+**Phase 14: Framework library & mapping engine** ✅ done
 - *Versioned library packages* with an update path, including the "bring your own licence" loading
   flow.
 - *Requirement↔requirement mappings* using NIST OLIR relationship types (equal, subset, superset,

@@ -45,6 +45,12 @@ DPDP Act wherever MFA is mapped.
   EBIOS Risk Manager studies across all five workshops, with operational scenarios built from
   ATT&CK techniques and checked against your controls, exportable and convertible into register
   risks; and residual-risk trajectory with a projection to each risk's target date.
+- **Framework library and mappings:** 13 more frameworks bundled from CISO Assistant Community
+  where their notices allow it (NIST CSF 2.0, AI RMF, Privacy Framework, SSDF; GDPR, NIS2 and its
+  2024/2690 implementing regulation, DORA, AI Act, CRA; Essential Eight; UK NCSC CAF 4.0; CMMC
+  2.0) plus NIST OLIR and ENISA requirement mappings. Each keeps and shows its own copyright.
+  Requirements with no control of their own get a status inferred from mapped requirements
+  (equal/superset carry it over, subset/intersect give partial), shown as "with mappings".
 - **Reporting:** executive dashboard, printable board report and trend charts.
 - **Secure by default:** strict CSP, MFA, account lockout, hashed API tokens, an immutable
   hash-chained audit log, non-root read-only containers. See [SECURITY.md](SECURITY.md).
@@ -67,8 +73,8 @@ images with `make screenshots` (see [docs/screenshots/README.md](docs/screenshot
 | ![Third parties](docs/screenshots/third-parties.png) | ![Vendor](docs/screenshots/vendor.png) | ![Incident](docs/screenshots/incident.png) |
 | **Privacy** | **Business impact analysis** | **Quantification** |
 | ![Records of processing](docs/screenshots/privacy.png) | ![Business process](docs/screenshots/continuity.png) | ![Loss scenario](docs/screenshots/quantification.png) |
-| **EBIOS RM** | | |
-| ![EBIOS RM study](docs/screenshots/ebios.png) | | |
+| **EBIOS RM** | **Framework library** | **Compliance with mappings** |
+| ![EBIOS RM study](docs/screenshots/ebios.png) | ![Framework library](docs/screenshots/framework-library.png) | ![NIST CSF 2.0](docs/screenshots/nist-csf.png) |
 
 ## Quick start (Docker)
 
@@ -128,7 +134,10 @@ version over a newer one is refused unless you pass `--allow-downgrade`.
 | HIPAA Security Rule | Official headings + plain-language summaries | Public law (summarised, not verbatim) |
 | India DPDP Act 2023 | Official headings + plain-language summaries | Public law (summarised, not verbatim) |
 
-Load your licensed text or any other framework with
+Thirteen more frameworks and six mapping sets are bundled in `data/libraries/` (see
+**Compliance → Framework library** or `manage.py load_libraries --list`); load them with
+`manage.py load_libraries [file …]`. You can also import any CISO Assistant library YAML through
+the importer below. Load your licensed text or any other framework with
 `manage.py import_framework file.yaml|json|csv [--dry-run]`, or from **Compliance → Import framework**.
 The file format is documented in `threatledger/frameworks/importer.py`. **All seeded content and
 mappings are indicative: verify them against the official text before relying on them in an audit.**

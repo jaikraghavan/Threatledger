@@ -43,6 +43,7 @@ class DemoReport:
     processes: int = 0
     quant: int = 0
     ebios: int = 0
+    libraries: int = 0
 
 
 def _days(n: int | None) -> Any:
@@ -163,6 +164,7 @@ def seed_demo(org: Organisation, path: Path = DEMO_FILE) -> DemoReport:
     seed_privacy_incidents(org, data, users, controls, report)
     seed_processes(org, data, users, assets, controls, report)
     seed_methods(org, data, users, controls, report)
+    seed_libraries(org, data, users, report)
     take_snapshots(org)
     return report
 
@@ -836,3 +838,22 @@ def seed_methods(
             measures=[controls[c] for c in measures if c in controls],
         )
     report.ebios += 1
+
+
+def seed_libraries(
+    org: Organisation, data: dict[str, Any], users: dict[str, User], report: DemoReport
+) -> None:
+    """Phase 14: load a few bundled libraries and adopt frameworks."""
+    from threatledger.frameworks import libraries
+    from threatledger.frameworks import services as fw_services
+    from threatledger.frameworks.models import Framework
+
+    state = libraries.loaded_state(libraries.manifest())
+    for name in data.get("libraries", []):
+        if not state.get(name):
+            fw_services.load_bundled_library(name)
+            report.libraries += 1
+    for code in data.get("adopt", []):
+        fw = Framework.objects.filter(code=code).first()
+        if fw is not None:
+            fw_services.set_adoption(fw, user=users["admin"], adopted=True)

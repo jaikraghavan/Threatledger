@@ -21,7 +21,7 @@ from threatledger.audit.services import record
 from threatledger.controls.models import Control, MappingSource
 from threatledger.org.models import Organisation
 
-from . import importer
+from . import importer, inference
 from .compliance import ReqStatus, Summary, requirement_status
 from .models import (
     ControlRequirement,
@@ -122,6 +122,17 @@ class FrameworkResult:
     controls_by_requirement: dict[int, list[Control]] = field(default_factory=dict)
     not_applicable: set[int] = field(default_factory=set)
     out_of_baseline: set[int] = field(default_factory=set)
+    # Phase 14: statuses inferred through requirement mappings for requirements with no control.
+    inferred: dict[int, ReqStatus] = field(default_factory=dict)
+    inferred_from: dict[int, list[tuple[Requirement, str, ReqStatus]]] = field(default_factory=dict)
+
+    @property
+    def with_mappings(self) -> Summary:
+        merged = inference.summary_with(self.summary.by_requirement, self.inferred)
+        s = Summary()
+        for rid, status in merged.items():
+            s.add(rid, status)
+        return s
 
 
 def _org_control_links(
@@ -158,7 +169,49 @@ def framework_result(framework: Framework, org: Organisation) -> FrameworkResult
     summary = Summary()
     for pk in tracked:
         summary.add(pk, requirement_status(c.status for c in controls.get(pk, [])))
-    return FrameworkResult(framework, of, summary, dict(controls), na, out_of_baseline)
+    result = FrameworkResult(framework, of, summary, dict(controls), na, out_of_baseline)
+    uncovered = [pk for pk, s in summary.by_requirement.items() if s == ReqStatus.NO_CONTROL]
+    result.inferred_from = mapped_evidence(uncovered, org)
+    result.inferred = {
+        rid: status
+        for rid, rows in result.inferred_from.items()
+        if (status := inference.best(inference.contribution(rel, s) for _, rel, s in rows))
+    }
+    return result
+
+
+def mapped_evidence(
+    requirement_ids: list[int], org: Organisation
+) -> dict[int, list[tuple[Requirement, str, ReqStatus]]]:
+    """For each requirement: mapped requirements in other frameworks that have controls, with
+    the relationship read from the counterpart's side and the counterpart's derived status."""
+    if not requirement_ids:
+        return {}
+    ids = set(requirement_ids)
+    pairs: list[tuple[int, int, str]] = []  # (target, counterpart, counterpart-vs-target)
+    for frm, to, rel in RequirementMapping.objects.filter(to_requirement_id__in=ids).values_list(
+        "from_requirement_id", "to_requirement_id", "relationship"
+    ):
+        pairs.append((to, frm, rel))
+    for frm, to, rel in RequirementMapping.objects.filter(from_requirement_id__in=ids).values_list(
+        "from_requirement_id", "to_requirement_id", "relationship"
+    ):
+        pairs.append((frm, to, inference.REVERSE.get(rel, rel)))
+    counterpart_ids = {c for _, c, _ in pairs}
+    statuses: dict[int, list[str]] = defaultdict(list)
+    for link in _org_control_links(org, requirement_ids=counterpart_ids):
+        statuses[link.requirement_id].append(link.control.status)
+    reqs = Requirement.objects.select_related("framework").in_bulk(
+        [c for c in counterpart_ids if c in statuses]
+    )
+    out: dict[int, list[tuple[Requirement, str, ReqStatus]]] = defaultdict(list)
+    seen: set[tuple[int, int]] = set()
+    for target, counterpart, rel in pairs:
+        if counterpart not in reqs or (target, counterpart) in seen:
+            continue
+        seen.add((target, counterpart))
+        out[target].append((reqs[counterpart], rel, requirement_status(statuses[counterpart])))
+    return dict(out)
 
 
 def requirement_state(
@@ -288,7 +341,7 @@ def load_crosswalk(path: Path | None = None) -> int:
                 from_requirement=a,
                 to_requirement=b,
                 defaults={
-                    "relationship": m.get("relationship", "related"),
+                    "relationship": m.get("relationship", "intersect"),
                     "source": MappingSource.SEED,
                     "indicative": True,
                 },
@@ -443,3 +496,38 @@ def import_ctid(
 
 def visible_frameworks(user: Any) -> QuerySet[Framework]:
     return Framework.objects.all() if can(user, Cap.VIEW_FRAMEWORKS) else Framework.objects.none()
+
+
+# ----------------------------------------------------------------------------- libraries (Phase 14)
+def _record_library(result: Any, user: Any, source: str) -> None:
+    obj = result.framework
+    record(
+        Action.IMPORT,
+        obj,
+        actor=user,
+        object_type=None if obj is not None else "frameworks.mappingset",
+        object_repr=None if obj is not None else result.name,
+        changes={
+            "library": [None, source],
+            "requirements_created": [None, result.created],
+            "requirements_updated": [None, result.updated],
+            "mappings_created": [None, result.mappings_created],
+            "mappings_unresolved": [None, result.mappings_unresolved],
+        },
+    )
+
+
+def import_library_bytes(data: bytes, *, user: Any, source: str = "upload") -> Any:
+    from . import libraries
+
+    result = libraries.import_library(data)
+    _record_library(result, user, source)
+    return result
+
+
+def load_bundled_library(name: str, *, user: Any = None) -> Any:
+    from . import libraries
+
+    result = libraries.load_bundled(name)
+    _record_library(result, user, f"bundled:{name}")
+    return result

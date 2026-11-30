@@ -9,6 +9,8 @@ urlpatterns = [
     path("", views.FrameworkListView.as_view(), name="list"),
     path("cross/", views.CrossFrameworkView.as_view(), name="cross"),
     path("import/", views.ImportView.as_view(), name="import"),
+    path("library/", views.library, name="library"),
+    path("library/load/", views.library_load, name="library_load"),
     re_path(rf"^{CODE}/$", views.FrameworkDetailView.as_view(), name="detail"),
     re_path(rf"^{CODE}/settings/$", views.framework_settings, name="settings"),
     re_path(

@@ -5,7 +5,7 @@ from typing import Any
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
@@ -111,6 +111,7 @@ class FrameworkDetailView(AccessControlMixin, TemplateView):
                         result.controls_by_requirement.get(r.pk, []), key=lambda c: c.ref
                     ),
                     "na": r.pk in result.not_applicable,
+                    "inferred": result.inferred.get(r.pk),
                     "parent": by_id.get(r.parent_id)
                     if r.parent_id and not by_id[r.parent_id].is_domain
                     else None,
@@ -120,6 +121,7 @@ class FrameworkDetailView(AccessControlMixin, TemplateView):
             framework=fw,
             result=result,
             summary=result.summary,
+            mapped=result.with_mappings,
             groups=[g for g in domains.values() if g["rows"]],
             status_filter=status_filter,
             q=self.request.GET.get("q", ""),
@@ -163,6 +165,13 @@ class RequirementDetailView(AccessControlMixin, TemplateView):
         ctx.update(_requirement_panel(self.request, req, org))
         ctx["framework"] = fw
         ctx["related"] = services.related_requirements(req, org)
+        evidence = services.mapped_evidence([req.pk], org).get(req.pk, [])
+        from . import inference
+
+        ctx["mapped_evidence"] = [
+            (r, rel, status, inference.contribution(rel, status)) for r, rel, status in evidence
+        ]
+        ctx["inferred"] = inference.best(c for *_, c in ctx["mapped_evidence"])
         ctx["children"] = req.children.order_by("order")
         technique_links = list(
             req.technique_links.select_related("technique")
@@ -302,12 +311,30 @@ class ImportView(AccessControlMixin, View):
         if upload.size and upload.size > 10 * 1024 * 1024:
             ctx["errors"] = ["File exceeds 10 MB."]
             return render(request, self.template_name, ctx)
+        body = upload.read()
+        from . import libraries
+
+        if libraries.is_library(body):
+            if ctx["dry_run"]:
+                ctx["errors"] = ["Dry runs are not available for library files; import directly."]
+                return render(request, self.template_name, ctx)
+            try:
+                lib = services.import_library_bytes(
+                    body, user=request.user, source=upload.name or "upload"
+                )
+            except libraries.LibraryError as exc:
+                ctx["errors"] = [str(exc)]
+                return render(request, self.template_name, ctx)
+            messages.success(request, _library_message(lib))
+            if lib.framework is not None:
+                return redirect("frameworks:detail", code=lib.framework.code)
+            return redirect("frameworks:library")
         meta = {
             k: request.POST.get(k, "").strip() for k in ("code", "name", "version", "content_level")
         }
         try:
             result = services.import_framework_bytes(
-                upload.read(),
+                body,
                 upload.name or "upload",
                 user=request.user,
                 meta={k: v for k, v in meta.items() if v},
@@ -320,3 +347,57 @@ class ImportView(AccessControlMixin, View):
         ctx["result"] = result.as_dict()
         ctx["missing"] = result.missing[:50]
         return render(request, self.template_name, ctx)
+
+
+def _library_message(lib: Any) -> str:
+    if lib.kind == "framework":
+        return (
+            f"{lib.name}: {lib.created} requirements added, {lib.updated} updated. "
+            "Shown with its own copyright notice."
+        )
+    text = f"{lib.name}: {lib.mappings_created} new requirement mappings"
+    if lib.mappings_unresolved:
+        text += f", {lib.mappings_unresolved} skipped (requirements not loaded here)"
+    if lib.sets_skipped:
+        text += ". Skipped: " + "; ".join(lib.sets_skipped)
+    return text + "."
+
+
+@access(Cap.VIEW_FRAMEWORKS)
+def library(request: HttpRequest) -> HttpResponse:
+    from . import libraries
+
+    entries = libraries.manifest()
+    state = libraries.loaded_state(entries)
+    from .models import MappingSet
+
+    sets = (
+        MappingSet.objects.select_related("source_framework", "target_framework")
+        .annotate(n=Count("mappings"))
+        .order_by("name")
+    )
+    return render(
+        request,
+        "frameworks/library.html",
+        {
+            "rows": [(e, state[e.file]) for e in entries],
+            "sets": sets,
+            "can_load": can(request.user, Cap.RUN_IMPORTS),
+        },
+    )
+
+
+@access(Cap.RUN_IMPORTS)
+def library_load(request: HttpRequest) -> HttpResponse:
+    if request.method != "POST":
+        raise PermissionDenied("POST required")
+    from . import libraries
+
+    name = request.POST.get("file", "")
+    try:
+        lib = services.load_bundled_library(name, user=request.user)
+    except libraries.LibraryError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, _library_message(lib))
+    return redirect("frameworks:library")

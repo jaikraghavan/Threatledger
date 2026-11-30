@@ -41,6 +41,8 @@ PAGES = [
     ("continuity", "/continuity/BP-0001/"),
     ("quantification", "/quant/QS-0001/"),
     ("ebios", "/ebios/EB-0001/"),
+    ("framework-library", "/frameworks/library/"),
+    ("nist-csf", "/frameworks/NIST-CSF-2-0/"),
 ]
 # Visited for the console/CSP check only (no screenshot).
 CHECK_ONLY = [
@@ -77,6 +79,7 @@ CHECK_ONLY = [
     "/quant/new/",
     "/ebios/",
     "/ebios/EB-0001/edit/",
+    "/frameworks/NIS2-IR-2024-2690/",
 ]
 
 

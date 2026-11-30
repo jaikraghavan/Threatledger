@@ -37,6 +37,14 @@ class Framework(models.Model):
         default=True, help_text="Seeded content/mappings: verify against the official text."
     )
     imported_at = models.DateTimeField(auto_now=True)
+    # Provenance of framework libraries (Phase 14). ``urn`` also aligns our seeds with
+    # CISO Assistant library URNs so their mapping sets resolve onto our requirements.
+    urn = models.CharField(max_length=200, unique=True, null=True, blank=True)
+    provider = models.CharField(max_length=200, blank=True)
+    copyright = models.TextField(blank=True)
+    packager = models.CharField(max_length=100, blank=True)
+    library_ref = models.CharField(max_length=200, blank=True)
+    library_version = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["name"]
@@ -56,6 +64,7 @@ class Requirement(models.Model):
     order = models.PositiveIntegerField(default=0)
     is_domain = models.BooleanField(default=False, help_text="Grouping node; not assessed.")
     baselines = models.JSONField(default=list, blank=True)
+    urn = models.CharField(max_length=300, blank=True, db_index=True)
 
     class Meta:
         ordering = ["framework", "order", "id"]
@@ -125,14 +134,44 @@ class ControlRequirement(models.Model):
         return f"{self.control.ref} → {self.requirement.ref}"
 
 
+class MappingSet(models.Model):
+    """A requirement mapping set from a library (e.g. NIST OLIR, ENISA), with its provenance."""
+
+    urn = models.CharField(max_length=200, unique=True)
+    name = models.CharField(max_length=300)
+    description = models.TextField(blank=True)
+    source_framework = models.ForeignKey(
+        Framework, on_delete=models.CASCADE, related_name="mapping_sets_from"
+    )
+    target_framework = models.ForeignKey(
+        Framework, on_delete=models.CASCADE, related_name="mapping_sets_to"
+    )
+    provider = models.CharField(max_length=200, blank=True)
+    copyright = models.TextField(blank=True)
+    packager = models.CharField(max_length=100, blank=True)
+    library_version = models.PositiveIntegerField(null=True, blank=True)
+    imported_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class RequirementMapping(models.Model):
-    """Cross-framework relationship between two requirements."""
+    """Cross-framework relationship between two requirements (NIST OLIR set theory).
+
+    The relationship describes *from* relative to *to*: ``subset`` means the from-requirement
+    covers part of the to-requirement; ``superset`` means it covers all of it and more.
+    """
 
     class Relationship(models.TextChoices):
-        EQUIVALENT = "equivalent", "Equivalent"
+        EQUAL = "equal", "Equal"
         SUBSET = "subset", "Subset of"
         SUPERSET = "superset", "Superset of"
-        RELATED = "related", "Related"
+        INTERSECT = "intersect", "Intersects"
+        NOT_RELATED = "not_related", "Not related"
 
     from_requirement = models.ForeignKey(
         Requirement, on_delete=models.CASCADE, related_name="mappings_from"
@@ -141,10 +180,15 @@ class RequirementMapping(models.Model):
         Requirement, on_delete=models.CASCADE, related_name="mappings_to"
     )
     relationship = models.CharField(
-        max_length=16, choices=Relationship.choices, default=Relationship.RELATED
+        max_length=16, choices=Relationship.choices, default=Relationship.INTERSECT
     )
     source = models.CharField(max_length=16, choices=MappingSource.choices, default="manual")
     indicative = models.BooleanField(default=True)
+    mapping_set = models.ForeignKey(
+        MappingSet, null=True, blank=True, on_delete=models.CASCADE, related_name="mappings"
+    )
+    strength = models.PositiveSmallIntegerField(null=True, blank=True)
+    rationale = models.CharField(max_length=500, blank=True)
 
     class Meta:
         constraints = [

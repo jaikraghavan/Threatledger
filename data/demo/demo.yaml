@@ -890,3 +890,12 @@ ebios:
   operational:
     - [Remote support session hijack then encryption, Ransomware via logistics software provider, 3, [T1133, T1078, T1021, T1486], reduce, [CTL-MFA, CTL-BACKUP, CTL-EDR], 2]
     - [Web skimmer injected through a dependency, Card skimming on the customer portal, 2, [T1190, T1195], reduce, [CTL-PATCH], 1]
+
+# Phase 14 framework library: bundled libraries to load and frameworks to adopt.
+libraries:
+  - nist-csf-2.0.yaml
+  - annex-nis2-regulation--2024-2690-with-technical-implementation-guidance-by-enisa.yaml
+  - mapping-nist-csf-2.0-to-iso27001-2022.yaml
+  - mapping-nist-sp-800-53-rev5-to-iso27001-2022.yaml
+  - mapping-annex-technical-and-methodological-requirements-nis2-and-nist-csf-2.0.yaml
+adopt: [NIST-CSF-2-0]

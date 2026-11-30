@@ -1,0 +1,304 @@
+schema: threatledger-library-manifest/1
+upstream: https://github.com/intuitem/ciso-assistant-community
+commit: fc607867f3a6de1710c52342919721e57ec01074
+notice: Packaged by intuitem (CISO Assistant Community, AGPL-3.0). Each file keeps its own copyright and
+  provider fields; see NOTICE.
+libraries:
+- file: nist-csf-2.0.yaml
+  sha256: e5394ba78db48371e8562fac99029b6b74a9917eded063d35c716077c1de21dd
+  urn: urn:intuitem:risk:library:nist-csf-2.0
+  name: NIST CSF version 2.0
+  provider: NIST
+  packager: intuitem
+  version: 6
+  copyright: With the exception of material marked as copyrighted, information presented on NIST sites
+    are considered public information and may be distributed or copied.
+  licence_basis: US Government work (NIST), public
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:nist-csf-2.0
+  mapping_set_urns: []
+- file: nist-ai-rmf-1.0.yaml
+  sha256: 4decd3c6f314e80cb71f0a043a15470948b81ac5f3f8d5adb975f27a5ca588f0
+  urn: urn:intuitem:risk:library:nist-ai-rmf-1.0
+  name: NIST AI RMF 1.0
+  provider: NIST
+  packager: intuitem
+  version: 1
+  copyright: With the exception of material marked as copyrighted, information presented on NIST sites
+    are considered public information and may be distributed or copied.
+  licence_basis: US Government work (NIST), public
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:nist-ai-rmf-1.0
+  mapping_set_urns: []
+- file: nist-privacy-1.0.yaml
+  sha256: d00ad7f64b15009ab466b6621c9e93c64082c7a393fd345c1bf6cf23e6481074
+  urn: urn:intuitem:risk:library:nist-privacy-1.0
+  name: NIST PRIVACY FRAMEWORK 1.0
+  provider: NIST
+  packager: intuitem
+  version: 1
+  copyright: With the exception of material marked as copyrighted, information presented on NIST sites
+    are considered public information and may be distributed or copied.
+  licence_basis: US Government work (NIST), public
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:nist-privacy-1.0
+  mapping_set_urns: []
+- file: nist-ssdf-1.1.yaml
+  sha256: 4d61f3e52f889df47efe257aadb9d2574f9091cdc7e8ce97f705bdf1e33fbefe
+  urn: urn:intuitem:risk:library:nist-ssdf-1.1
+  name: Secure Software Development Framework (SSDF)
+  provider: NIST
+  packager: intuitem
+  version: 1
+  copyright: With the exception of material marked as copyrighted, information presented on NIST sites
+    are considered public information and may be distributed or copied.
+  licence_basis: US Government work (NIST), public
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:nist-ssdf-1.1
+  mapping_set_urns: []
+- file: gdpr.yaml
+  sha256: 09239f89aea37e59772b3d45796628a8c812fa8fb10e54d3704f2b0139f12d86
+  urn: urn:intuitem:risk:library:gdpr
+  name: General Data Protection Regulation
+  provider: EU
+  packager: intuitem
+  version: 2
+  copyright: European Union law
+  licence_basis: European Union law
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:gdpr
+  mapping_set_urns: []
+- file: nis2-directive.yaml
+  sha256: fbba3794a194566236bc85e1507752942f40b43f4ace96295d3b6c2b69e71217
+  urn: urn:intuitem:risk:library:nis2-directive
+  name: NIS 2 directive requirements
+  provider: EU
+  packager: intuitem
+  version: 3
+  copyright: European law
+  licence_basis: European Union law
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:nis2-directive
+  mapping_set_urns: []
+- file: annex-nis2-regulation--2024-2690-with-technical-implementation-guidance-by-enisa.yaml
+  sha256: 8997d3da6ba420aa01305bf7210eb1812c0112acc7cf9d6dd8c0387793f6acf0
+  urn: urn:intuitem:risk:library:annex-technical-and-methodological-requirements-nis2
+  name: NIS2 - Annex to the Commission Implementing Regulation 2024/2690 with Technical Implementation
+    Guidance by ENISA
+  provider: EUROPEAN COMMISSION + ENISA
+  packager: intuitem
+  version: 14
+  copyright: EUROPEAN COMMISSION + ENISA
+  licence_basis: European Union law; ENISA guidance
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:annex-technical-and-methodological-requirements-nis2
+  mapping_set_urns: []
+- file: dora.yaml
+  sha256: e84d884265ed0c5ee32179899c9a3618c7f42e73766e083171ddf46909d29b52
+  urn: urn:intuitem:risk:library:dora
+  name: Digital Operational Resilience Act (DORA)
+  provider: EU
+  packager: intuitem
+  version: 7
+  copyright: European Union law
+  licence_basis: European Union law
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:dora
+  mapping_set_urns: []
+- file: ai-act.yaml
+  sha256: 1020f11b9630a258ad6d48fe016b64fad6362c575867483cb8ac328b9f066712
+  urn: urn:intuitem:risk:library:ai-act
+  name: EU Artificial Intelligence Act (AI Act)
+  provider: EU
+  packager: intuitem
+  version: 2
+  copyright: European Union law
+  licence_basis: European Union law
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:ai-act
+  mapping_set_urns: []
+- file: cra-regulation-annexes.yaml
+  sha256: 529bb621760f597f922e157c79ca2f347f3a00147edd7c93e8f5842113753ac3
+  urn: urn:intuitem:risk:library:cra-resolution-annexes
+  name: Cyber Resilience Act - Annexes (CRA)
+  provider: EU
+  packager: intuitem
+  version: 4
+  copyright: European Union law
+  licence_basis: European Union law
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:cra-resolution-annexes
+  mapping_set_urns: []
+- file: essential-eight-2023.yaml
+  sha256: fb096f33ae12a7ebb2c8ba19895bcc5c503a12d52bad41113d3ea42075437148
+  urn: urn:intuitem:risk:library:essential-eight-2023
+  name: Essential Eight Maturity Model (November 2023)
+  provider: Australian Signals Directorate (ASD)
+  packager: intuitem
+  version: 3
+  copyright: © Commonwealth of Australia. Material from cyber.gov.au is provided under a Creative Commons
+    Attribution 4.0 International licence and is attributed to the Australian Signals Directorate.
+  licence_basis: CC BY 4.0, Commonwealth of Australia (ASD)
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:essential-eight-2023
+  mapping_set_urns: []
+- file: ncsc-caf-4.0.yaml
+  sha256: 843b5e231ce3cce4e441a834e7881d811ea0051dc3a25faceea5c13999181ebe
+  urn: urn:intuitem:risk:library:ncsc-caf-4.0
+  name: NCSC - Cyber Assessment Framework (CAF) v4.0
+  provider: NCSC
+  packager: intuitem
+  version: 1
+  copyright: NCSC https://www.ncsc.gov.uk/collection/cyber-assessment-framework
+  licence_basis: UK Open Government Licence v3.0 (NCSC)
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:ncsc-caf-4.0
+  mapping_set_urns: []
+- file: cmmc-2.0.yaml
+  sha256: ed7b09575b0b30c01463914e49b804500fc20b0d70e2a0afc03cfaed764119ef
+  urn: urn:intuitem:risk:library:cmmc-2.0
+  name: CMMC version 2.0
+  provider: DoD
+  packager: intuitem
+  version: 6
+  copyright: "Copyright 2020, 2021 Carnegie Mellon University and The Johns Hopkins University Applied\n\
+    Physics Laboratory LLC.\nCopyright 2021 Futures, Inc.\nThis material is based upon work funded and\
+    \ supported by the Department of Defense under\n Contract No. FA8702-15-D-0002 with Carnegie Mellon\
+    \ University for the operation of the\nSoftware Engineering Institute, a federally funded research\
+    \ and development center, and\nunder Contract No. HQ0034-13-D-0003 and Contract No. N00024-13-D-6400\
+    \ with the Johns\nHopkins University Applied Physics Laboratory LLC, a University Affiliated Research\
+    \ Center.\nThe view, opinions, and/or findings contained in this material are those of the author(s)\
+    \ and\nshould not be construed as an official Government position, policy, or decision, unless\ndesignated\
+    \ by other documentation.\n NO WARRANTY. THIS MATERIAL IS FURNISHED ON AN “AS-IS” BASIS. CARNEGIE\
+    \ MELLON\nUNIVERSITY AND THE JOHNS HOPKINS UNIVERSITY APPLIED PHYSICS LABORATORY LLC\nMAKE NO WARRANTIES\
+    \ OF ANY KIND, EITHER EXPRESSED OR IMPLIED, AS TO ANY\nMATTER INCLUDING, BUT NOT LIMITED TO, WARRANTY\
+    \ OF FITNESS FOR PURPOSE OR\nMERCHANTABILITY, EXCLUSIVITY, OR RESULTS OBTAINED FROM USE OF THE MATERIAL\n\
+    NOR ANY WARRANTY OF ANY KIND WITH RESPECT TO FREEDOM FROM PATENT,\nTRADEMARK, OR COPYRIGHT INFRINGEMENT.\n\
+    [DISTRIBUTION STATEMENT A] Approved for public release.\nThis work is licensed to the public under\
+    \ the Creative Commons Attribution 4.0 International\nLicense."
+  licence_basis: CC BY 4.0 (CMU / JHU APL, DoD-funded, approved for public release)
+  kind: framework
+  framework_urn: urn:intuitem:risk:framework:cmmc-2.0
+  mapping_set_urns: []
+- file: mapping-annex-technical-and-methodological-requirements-nis2-and-nist-csf-2.0.yaml
+  sha256: 5ca86de8de08ec0915cd44fff5d7e2630b58471b7e2cac2957e07b66cd8a09fc
+  urn: urn:intuitem:risk:library:mapping-annex-technical-and-methodological-requirements-nis2-and-nist-csf-2.0
+  name: Annex-to-the-Implementing-Regulation-of-NIS2-on-Technical-and-methodological-requirements <->
+    NIST-CSF-2.0
+  provider: ENISA
+  packager: intuitem
+  version: 2
+  copyright: '© European Union Agency for Cybersecurity (ENISA), 2025
+
+    Unless otherwise noted, the reuse of this document is authorised under the Creative Commons Attribution
+    4.0
+
+    International (CC BY 4.0) licence (https://creativecommons.org/licenses/by/4.0/). This means that
+    reuse is allowed,
+
+    provided appropriate credit is given and any changes are indicated. For any use or reproduction of
+    elements that are
+
+    not owned by the European Union Agency for Cybersecurity, permission may need to be sought directly
+    from the
+
+    respective rights holders.'
+  licence_basis: CC BY 4.0 (ENISA)
+  kind: mapping
+  framework_urn: null
+  mapping_set_urns:
+  - urn:intuitem:risk:req_mapping_set:mapping-annex-technical-and-methodological-requirements-nis2-and-nist-csf-2.0
+  - urn:intuitem:risk:req_mapping_set:mapping-annex-technical-and-methodological-requirements-nis2-and-nist-csf-2.0-revert
+- file: mapping-annex-technical-and-methodological-requirements-nis2-and-iso27001-2022.yaml
+  sha256: c76106b8ed486008cc94756deb0764e4c864c7e9485e3e053ca9ce15133aa042
+  urn: urn:intuitem:risk:library:mapping-annex-technical-and-methodological-requirements-nis2-and-iso27001-2022
+  name: Annex-to-the-Implementing-Regulation-of-NIS2-on-Technical-and-methodological-requirements <->
+    ISO/IEC 27001:2022
+  provider: ENISA
+  packager: intuitem
+  version: 2
+  copyright: '© European Union Agency for Cybersecurity (ENISA), 2025
+
+    Unless otherwise noted, the reuse of this document is authorised under the Creative Commons Attribution
+    4.0
+
+    International (CC BY 4.0) licence (https://creativecommons.org/licenses/by/4.0/). This means that
+    reuse is allowed,
+
+    provided appropriate credit is given and any changes are indicated. For any use or reproduction of
+    elements that are
+
+    not owned by the European Union Agency for Cybersecurity, permission may need to be sought directly
+    from the
+
+    respective rights holders.'
+  licence_basis: CC BY 4.0 (ENISA); ISO referenced by identifier only
+  kind: mapping
+  framework_urn: null
+  mapping_set_urns:
+  - urn:intuitem:risk:req_mapping_set:mapping-annex-technical-and-methodological-requirements-nis2-and-iso27001-2022
+  - urn:intuitem:risk:req_mapping_set:mapping-annex-technical-and-methodological-requirements-nis2-and-iso27001-2022-revert
+- file: mapping-nist-sp-800-53-rev5-to-iso27001-2022.yaml
+  sha256: 9ce60c6f6eaa0a3a0dc64b3b5818ad7cf3c694370feda79b01affde479cf5a2c
+  urn: urn:intuitem:risk:library:mapping-nist-sp-800-53-rev5-and-iso27001-2022
+  name: NIST-SP-800-53-rev5 <-> ISO/IEC 27001:2022
+  provider: NIST
+  packager: intuitem
+  version: 1
+  copyright: 'NIST
+
+    Contact: sec-cert@nist.gov
+
+    Source:
+
+    https://csrc.nist.gov/projects/olir/informative-reference-catalog/details?referenceId=155#/
+
+    https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/sp800-53r5-to-iso-27001-mapping-2022-OLIR-2023-10-12-UPDATED.xlsx'
+  licence_basis: US Government work (NIST OLIR)
+  kind: mapping
+  framework_urn: null
+  mapping_set_urns:
+  - urn:intuitem:risk:req_mapping_set:mapping-nist-sp-800-53-rev5-and-iso27001-2022
+  - urn:intuitem:risk:req_mapping_set:mapping-nist-sp-800-53-rev5-and-iso27001-2022-revert
+- file: mapping-nist-csf-2.0-to-iso27001-2022.yaml
+  sha256: 3105de621d346b106ca6ab85f1b903375379bb8827d68058a7c8ba06a9dd9a67
+  urn: urn:intuitem:risk:library:mapping-nist-csf-2.0-to-iso27001-2022
+  name: NIST-CSF-2.0 -> ISO/IEC 27001:2022
+  provider: intuitem
+  packager: intuitem
+  version: 2
+  copyright: NIST
+  licence_basis: US Government work (NIST OLIR)
+  kind: mapping
+  framework_urn: null
+  mapping_set_urns:
+  - urn:intuitem:risk:req_mapping_set:nist-csf-2.0-to-iso27001-2022
+  - urn:intuitem:risk:req_mapping_set:nist-csf-2.0-to-iso27001-2022-revert
+- file: mapping-cmmc-2.0-and-nist-csf-2.0.yaml
+  sha256: 18f30c0a4669520569577aa53609e93ee5ca79b0c5f8fee76038bcd848095ae3
+  urn: urn:intuitem:risk:library:mapping-cmmc-2.0-and-nist-csf-2.0
+  name: cmmc-2.0 <-> nist-csf-2.0
+  provider: intuitem
+  packager: intuitem
+  version: 1
+  copyright: intuitem
+  licence_basis: AGPL-3.0 (intuitem, CISO Assistant Community)
+  kind: mapping
+  framework_urn: null
+  mapping_set_urns:
+  - urn:intuitem:risk:req_mapping_set:mapping-cmmc-2.0-and-nist-csf-2.0
+  - urn:intuitem:risk:req_mapping_set:mapping-cmmc-2.0-and-nist-csf-2.0-revert
+- file: mapping-cra-regulation-annexes-and-iso27001-2022.yaml
+  sha256: c1800614923d6ca30262435ab363c3cde90aee712e0d1c8a3c5702a85a2bc54e
+  urn: urn:intuitem:risk:library:mapping-cra-regulation-annexes-and-iso27001-2022
+  name: Cyber Resilience Act (EU) 2024/2847 Annexes <-> ISO/IEC 27001:2022
+  provider: community
+  packager: community
+  version: 2
+  copyright: 'Community-authored, non-official mapping. CRA legal text: European Union law. ISO/IEC 27001
+    is referenced by identifier only.'
+  licence_basis: AGPL-3.0 community mapping; ISO referenced by identifier only
+  kind: mapping
+  framework_urn: null
+  mapping_set_urns:
+  - urn:intuitem:risk:req_mapping_set:mapping-cra-regulation-annexes-and-iso27001-2022

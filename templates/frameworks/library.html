@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Framework library{% endblock %}
+{% block content %}
+<nav class="mb-3 text-sm text-slate-500" aria-label="Breadcrumb"><a class="hover:underline" href="{% url 'frameworks:list' %}">Compliance</a></nav>
+<h1 class="text-2xl font-semibold">Framework library</h1>
+<p class="mt-1 max-w-3xl text-sm text-slate-600">Frameworks and requirement mappings packaged by intuitem's CISO Assistant Community, bundled here only where each file's own notice allows redistribution. Every file keeps its copyright and provider, shown below and on the framework. Mappings let compliance shown for one framework count towards another. You can also upload other library files under <a class="text-brand-700 hover:underline" href="{% url 'frameworks:import' %}">Import framework</a>.</p>
+<div class="card mt-4 overflow-x-auto"><table class="data-table">
+  <thead><tr><th scope="col">Library</th><th scope="col">Type</th><th scope="col">Provider · licence basis</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody class="divide-y divide-slate-100">{% for e, loaded in rows %}<tr>
+    <td><span class="font-medium">{{ e.name }}</span><details class="text-xs text-slate-500"><summary class="cursor-pointer">Copyright notice</summary><p class="mt-1 max-w-xl whitespace-pre-line">{{ e.copyright }}</p></details></td>
+    <td class="text-xs">{% if e.kind == "framework" %}Framework{% else %}Mapping set{% endif %}</td>
+    <td class="text-xs">{{ e.provider }}<div class="text-slate-500">{{ e.licence_basis }}</div></td>
+    <td class="whitespace-nowrap text-right">{% if loaded %}<span class="badge bg-green-100 text-green-800">Loaded</span>{% endif %}
+      {% if can_load %}<form method="post" action="{% url 'frameworks:library_load' %}" class="ml-2 inline">{% csrf_token %}<input type="hidden" name="file" value="{{ e.file }}"><button class="btn btn-secondary px-2 py-1 text-xs" type="submit">{% if loaded %}Reload{% else %}Load{% endif %}</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="4" class="text-slate-500">No bundled libraries.</td></tr>{% endfor %}</tbody></table></div>
+<p class="mt-2 text-xs text-slate-500">Load frameworks before the mapping sets that use them. Mappings to NIST SP 800-53 and ISO/IEC 27001 Annex A resolve onto the frameworks seeded here; mappings to requirements that are not loaded are skipped and counted.</p>
+<h2 class="mt-8 mb-2 font-semibold">Loaded mapping sets</h2>
+<div class="card overflow-x-auto"><table class="data-table"><thead><tr><th scope="col">Mapping set</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Mappings</th><th scope="col">Provider</th></tr></thead>
+  <tbody class="divide-y divide-slate-100">{% for s in sets %}<tr><td>{{ s.name }}</td><td><a class="text-brand-700 hover:underline" href="{% url 'frameworks:detail' s.source_framework.code %}">{{ s.source_framework.name }}</a></td><td><a class="text-brand-700 hover:underline" href="{% url 'frameworks:detail' s.target_framework.code %}">{{ s.target_framework.name }}</a></td><td>{{ s.n }}</td><td class="text-xs">{{ s.provider }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-slate-500">None loaded yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

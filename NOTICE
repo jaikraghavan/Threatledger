@@ -21,3 +21,68 @@ Material adapted from CISO Assistant Community (github.com/intuitem/ciso-assista
 © intuitem SARL, AGPL-3.0) is listed below as it is added, file by file, with the original
 copyright and provider of each framework library preserved. Nothing from its enterprise/
 directory (intuitem Commercial License) is used.
+
+Framework libraries in data/libraries/ (bundled from CISO Assistant Community, commit fc607867f3a6; packaged by intuitem SARL, AGPL-3.0; each file keeps its own
+copyright, provider and packager fields, which ThreatLedger displays with the content):
+- nist-csf-2.0.yaml
+    NIST CSF version 2.0 | provider: NIST | basis: US Government work (NIST), public
+    copyright: With the exception of material marked as copyrighted, information presented on NIST sites are considered public information and may be distributed or copied.
+- nist-ai-rmf-1.0.yaml
+    NIST AI RMF 1.0 | provider: NIST | basis: US Government work (NIST), public
+    copyright: With the exception of material marked as copyrighted, information presented on NIST sites are considered public information and may be distributed or copied.
+- nist-privacy-1.0.yaml
+    NIST PRIVACY FRAMEWORK 1.0 | provider: NIST | basis: US Government work (NIST), public
+    copyright: With the exception of material marked as copyrighted, information presented on NIST sites are considered public information and may be distributed or copied.
+- nist-ssdf-1.1.yaml
+    Secure Software Development Framework (SSDF) | provider: NIST | basis: US Government work (NIST), public
+    copyright: With the exception of material marked as copyrighted, information presented on NIST sites are considered public information and may be distributed or copied.
+- gdpr.yaml
+    General Data Protection Regulation | provider: EU | basis: European Union law
+    copyright: European Union law
+- nis2-directive.yaml
+    NIS 2 directive requirements | provider: EU | basis: European Union law
+    copyright: European law
+- annex-nis2-regulation--2024-2690-with-technical-implementation-guidance-by-enisa.yaml
+    NIS2 - Annex to the Commission Implementing Regulation 2024/2690 with Technical Implementation Guidance by ENISA | provider: EUROPEAN COMMISSION + ENISA | basis: European Union law; ENISA guidance
+    copyright: EUROPEAN COMMISSION + ENISA
+- dora.yaml
+    Digital Operational Resilience Act (DORA) | provider: EU | basis: European Union law
+    copyright: European Union law
+- ai-act.yaml
+    EU Artificial Intelligence Act (AI Act) | provider: EU | basis: European Union law
+    copyright: European Union law
+- cra-regulation-annexes.yaml
+    Cyber Resilience Act - Annexes (CRA) | provider: EU | basis: European Union law
+    copyright: European Union law
+- essential-eight-2023.yaml
+    Essential Eight Maturity Model (November 2023) | provider: Australian Signals Directorate (ASD) | basis: CC BY 4.0, Commonwealth of Australia (ASD)
+    copyright: © Commonwealth of Australia. Material from cyber.gov.au is provided under a Creative Commons Attribution 4.0 International licence and is attributed to the A...
+- ncsc-caf-4.0.yaml
+    NCSC - Cyber Assessment Framework (CAF) v4.0 | provider: NCSC | basis: UK Open Government Licence v3.0 (NCSC)
+    copyright: NCSC https://www.ncsc.gov.uk/collection/cyber-assessment-framework
+- cmmc-2.0.yaml
+    CMMC version 2.0 | provider: DoD | basis: CC BY 4.0 (CMU / JHU APL, DoD-funded, approved for public release)
+    copyright: Copyright 2020, 2021 Carnegie Mellon University and The Johns Hopkins University Applied Physics Laboratory LLC. Copyright 2021 Futures, Inc. This material i...
+- mapping-annex-technical-and-methodological-requirements-nis2-and-nist-csf-2.0.yaml
+    Annex-to-the-Implementing-Regulation-of-NIS2-on-Technical-and-methodological-requirements <-> NIST-CSF-2.0 | provider: ENISA | basis: CC BY 4.0 (ENISA)
+    copyright: © European Union Agency for Cybersecurity (ENISA), 2025 Unless otherwise noted, the reuse of this document is authorised under the Creative Commons Attributi...
+- mapping-annex-technical-and-methodological-requirements-nis2-and-iso27001-2022.yaml
+    Annex-to-the-Implementing-Regulation-of-NIS2-on-Technical-and-methodological-requirements <-> ISO/IEC 27001:2022 | provider: ENISA | basis: CC BY 4.0 (ENISA); ISO referenced by identifier only
+    copyright: © European Union Agency for Cybersecurity (ENISA), 2025 Unless otherwise noted, the reuse of this document is authorised under the Creative Commons Attributi...
+- mapping-nist-sp-800-53-rev5-to-iso27001-2022.yaml
+    NIST-SP-800-53-rev5 <-> ISO/IEC 27001:2022 | provider: NIST | basis: US Government work (NIST OLIR)
+    copyright: NIST Contact: sec-cert@nist.gov Source: https://csrc.nist.gov/projects/olir/informative-reference-catalog/details?referenceId=155#/ https://csrc.nist.gov/csr...
+- mapping-nist-csf-2.0-to-iso27001-2022.yaml
+    NIST-CSF-2.0 -> ISO/IEC 27001:2022 | provider: intuitem | basis: US Government work (NIST OLIR)
+    copyright: NIST
+- mapping-cmmc-2.0-and-nist-csf-2.0.yaml
+    cmmc-2.0 <-> nist-csf-2.0 | provider: intuitem | basis: AGPL-3.0 (intuitem, CISO Assistant Community)
+    copyright: intuitem
+- mapping-cra-regulation-annexes-and-iso27001-2022.yaml
+    Cyber Resilience Act (EU) 2024/2847 Annexes <-> ISO/IEC 27001:2022 | provider: community | basis: AGPL-3.0 community mapping; ISO referenced by identifier only
+    copyright: Community-authored, non-official mapping. CRA legal text: European Union law. ISO/IEC 27001 is referenced by identifier only.
+- Attribution required by CC BY 4.0 / OGL v3.0: Essential Eight © Commonwealth of Australia
+  (Australian Signals Directorate); CMMC 2.0 © Carnegie Mellon University and The Johns Hopkins
+  University Applied Physics Laboratory LLC; NIS2 mappings © European Union Agency for
+  Cybersecurity (ENISA); NCSC CAF contains public sector information licensed under the Open
+  Government Licence v3.0.

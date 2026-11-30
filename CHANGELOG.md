@@ -69,12 +69,24 @@ All notable changes to this project are documented here. The format follows
   completion gate and Excel export.
 - **Risk trajectory:** trend and least-squares projection of the residual score to the treatment
   target date (or 90 days), drawn on the risk's score chart.
+- **Framework library:** 13 frameworks and 6 requirement-mapping sets bundled from CISO Assistant
+  Community (pinned commit, SHA-256 manifest, each file's own copyright kept and shown, licence
+  basis checked by tests, NOTICE attributions); `load_libraries` command, a library page, and
+  CISO Assistant library uploads through the framework importer. Library frameworks start
+  unadopted.
+- **Mapping engine:** NIST OLIR relationships (equal, subset, superset, intersect, not related)
+  with strength and rationale; mapping URNs resolve onto the seeded NIST SP 800-53 and ISO/IEC
+  27001 frameworks; one-hop, order-independent inference of status for requirements without
+  controls, shown as "with mappings" next to the controls-only score and explained on each
+  requirement page.
 - **DORA register of information** export (indicative Excel workbook: B_01.01, B_02.01, B_02.02,
   B_05.01, B_06.01).
 - Dashboard governance KPIs; findings, exceptions and policies on control and requirement pages;
   API endpoints for audits, findings, exceptions and policies; demo data for all of the above.
 
 ### Changed
+- **Crosswalk relationships** renamed to NIST OLIR terms (equivalent → equal, related → intersect;
+  data migrated).
 - **Roles (Phase 11):** every role, including Viewer, can report a suspected incident.
 - **Roles:** the Auditor role is no longer read-only: auditors record audit judgements and raise
   findings, and still cannot change controls, risks or policies.

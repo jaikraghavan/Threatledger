@@ -102,6 +102,12 @@ The design lives in [PLAN.md](PLAN.md). Read it before changing models or scorin
   levels/zones/coverage derived in `services`; `create_register_risk` maps 1–4 scales onto the
   matrix), `risks/trajectory.py` (pure). Both apps use VIEW_RISKS / EDIT_RISKS. The `random`
   module is fine for simulation only (`# noqa: S311  # nosec B311` with a reason).
+- **Libraries (Phase 14)**: bundled CISO Assistant YAML in `data/libraries/` with `MANIFEST.yaml`
+  (refresh only via `scripts/fetch_libraries.py`; tests verify checksums, copyright text and
+  licence basis, and that NOTICE lists every file). Import code: `frameworks/libraries.py`
+  (`ALIASES` resolve their URNs onto our NIST/ISO seeds). Inference: `frameworks/inference.py`
+  (pure, one hop); `framework_result()` exposes `.inferred` and `.with_mappings`. Never bundle a
+  library whose own notice does not allow redistribution (ISO, AICPA, CIS, PCI...).
 - **Ops commands**: `backup`, `verify_backup`, `restore --force`, `seed_demo`, `perf_check --risks 1000`.
   Backups must run outside a DB transaction (tests use `django_db(transaction=True)`).
 - Test helpers for risks/controls/techniques: `threatledger/risks/tests/helpers.py`.

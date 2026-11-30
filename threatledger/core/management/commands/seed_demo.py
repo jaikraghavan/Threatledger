@@ -37,7 +37,7 @@ class Command(BaseCommand):
             f"{r.policies} policies, {r.tasks} tasks, {r.questionnaires} questionnaires, "
             f"{r.vendors} vendors, {r.processing} processing activities, {r.incidents} incidents, "
             f"{r.processes} business processes, {r.quant} quantified scenarios, "
-            f"{r.ebios} EBIOS RM study."
+            f"{r.ebios} EBIOS RM study, {r.libraries} framework libraries."
         )
         if r.missing_techniques:
             self.stdout.write(

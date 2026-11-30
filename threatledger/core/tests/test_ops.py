@@ -215,6 +215,13 @@ def test_seed_demo_is_complete_and_idempotent(org):
     assert len(ransomware.options) == 2 and all(o.ale_reduction > 0 for o in ransomware.options)
     study = Study.objects.get()
     assert [done for _, _, done in progress(study)][:3] == [True, True, True]
+    # Phase 14 libraries demo
+    from threatledger.frameworks.models import Framework as Fw
+    from threatledger.frameworks.models import MappingSet
+    from threatledger.frameworks.services import adopted_frameworks
+
+    csf = Fw.objects.get(code="NIST-CSF-2-0")
+    assert csf in adopted_frameworks(org) and MappingSet.objects.count() == 3
 
     call_command("seed_demo", stdout=StringIO())
     assert Risk.objects.count() == 30
@@ -225,6 +232,7 @@ def test_seed_demo_is_complete_and_idempotent(org):
     assert Incident.objects.count() == 2 and Processing.objects.count() == 3
     assert BusinessProcess.objects.count() == 4
     assert Scenario.objects.count() == 3 and Study.objects.count() == 1
+    assert MappingSet.objects.count() == 3
 
 
 @override_settings(DEBUG=False)
