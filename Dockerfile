@@ -46,10 +46,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     BACKUP_DIR=/srv/backups
 
 # PostgreSQL 16 client tools (pg_dump/pg_restore must match the server major version) from
-# the official PGDG repository; the signing key's fingerprint is pinned and checked.
+# the official PGDG repository; the signing key's fingerprint is pinned and checked. Debian
+# security updates published since the base image was built are applied first (Trivy gate).
 ARG PGDG_KEY_FPR=B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
 RUN set -eu; \
     apt-get update; \
+    apt-get upgrade -y --no-install-recommends; \
     apt-get install -y --no-install-recommends ca-certificates curl gnupg; \
     curl -fsSL -o /tmp/pgdg.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc; \
     fpr="$(gpg --show-keys --with-colons /tmp/pgdg.asc | awk -F: '/^fpr:/ {print $10; exit}')"; \

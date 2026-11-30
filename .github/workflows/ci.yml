@@ -130,6 +130,18 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+          format: table
+          output: trivy-report.txt
+      - name: Report Trivy findings
+        if: failure()
+        run: |
+          test -f trivy-report.txt || exit 0
+          cat trivy-report.txt
+          # Surface each finding as an annotation (visible without opening the log).
+          grep -E "(HIGH|CRITICAL)" trivy-report.txt | grep -E "CVE-|GHSA-" | head -30 \
+            | while IFS= read -r line; do
+                echo "::error title=Trivy::$(echo "$line" | tr -s ' │|' ' ')"
+              done
       - name: Smoke test - docker compose up on a clean host
         run: |
           docker compose up -d --no-build
