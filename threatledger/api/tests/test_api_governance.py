@@ -188,3 +188,15 @@ def test_incidents_and_processing_api(users, tokens):
     )
     rows = api(tokens[Role.AUDITOR]).get("/api/v1/processing/").json()["results"]
     assert rows[0]["dpia_required"] is True and rows[0]["dpia_state"] == "missing"
+
+
+def test_processes_api(users, tokens):
+    from threatledger.resilience import services as resilience_services
+
+    rm = users[Role.RISK_MANAGER]
+    p = resilience_services.create_process(
+        user=rm, data={"name": "Payroll", "mtpd_hours": 24, "rto_hours": 12}
+    )
+    data = api(tokens[Role.AUDITOR]).get(f"/api/v1/processes/{p.ref}/").json()
+    assert data["tier"] == "high" and any("exercised" in g["text"] for g in data["gaps"])
+    assert api(tokens[Role.VIEWER]).get("/api/v1/processes/").status_code == 403

@@ -23,6 +23,7 @@ urlpatterns = [
     path("vendors/", include("threatledger.vendors.urls")),
     path("privacy/", include("threatledger.privacy.urls")),
     path("incidents/", include("threatledger.incidents.urls")),
+    path("continuity/", include("threatledger.resilience.urls")),
     path("respond/", include("threatledger.work.respond_urls")),
     path("api/v1/", include("threatledger.api.urls")),
     path("admin/", admin.site.urls),

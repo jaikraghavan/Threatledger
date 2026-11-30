@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "threatledger.vendors",
     "threatledger.privacy",
     "threatledger.incidents",
+    "threatledger.resilience",
     "threatledger.api",
 ]
 

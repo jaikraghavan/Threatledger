@@ -196,6 +196,15 @@ def test_seed_demo_is_complete_and_idempotent(org):
     clocks = {(o.regime.key, o.step.key): o.state for o in obligations(open_incident)}
     assert clocks[("gdpr", "authority")] == "filed" and clocks[("dpdp", "intimation")] == "overdue"
     assert Incident.objects.filter(status="closed").count() == 1
+    # Phase 12 BIA demo
+    from threatledger.resilience.models import BusinessProcess
+    from threatledger.resilience.services import analyse
+
+    results = {a.process.name: a for a in analyse(list(BusinessProcess.objects.all()))}
+    fulfilment = results["Order fulfilment and dispatch"]
+    assert fulfilment.tier_key == "high" and fulfilment.suggested == 24
+    assert any("recovers in 12 h; this process needs 8 h" in g.text for g in fulfilment.gaps)
+    assert results["Payroll"].tier_key == "low"
 
     call_command("seed_demo", stdout=StringIO())
     assert Risk.objects.count() == 30
@@ -204,6 +213,7 @@ def test_seed_demo_is_complete_and_idempotent(org):
     assert ControlChangeRequest.objects.count() == 1
     assert Entity.objects.count() == 5
     assert Incident.objects.count() == 2 and Processing.objects.count() == 3
+    assert BusinessProcess.objects.count() == 4
 
 
 @override_settings(DEBUG=False)

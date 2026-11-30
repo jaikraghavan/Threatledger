@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Impacts · {{ p.ref }}{% endblock %}
+{% block content %}
+<nav class="mb-3 text-sm text-slate-500" aria-label="Breadcrumb"><a class="hover:underline" href="{% url 'resilience:list' %}">Business impact analysis</a> / <a class="hover:underline" href="{% url 'resilience:detail' p.ref %}">{{ p.ref }}</a></nav>
+<h1 class="mb-1 text-2xl font-semibold">Impact over time: {{ p.name }}</h1>
+<p class="mb-4 text-sm text-slate-500">How bad would it be if this process stopped completely, for each length of outage? Ratings can only stay the same or grow over time.</p>
+<form method="post" class="card p-5">{% csrf_token %}{% include "resilience/_grid.html" with editable=True %}
+  <div class="mt-4 flex gap-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% url 'resilience:detail' p.ref %}">Cancel</a></div></form>
+{% endblock %}

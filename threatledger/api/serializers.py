@@ -418,3 +418,19 @@ class ProcessingSerializer(serializers.Serializer):
         from threatledger.privacy.services import dpia_state
 
         return dpia_state(obj)
+
+
+# ----------------------------------------------------------------------------- Phase 12
+class ProcessSerializer(serializers.Serializer):
+    ref = serializers.CharField(source="process.ref")
+    name = serializers.CharField(source="process.name")
+    status = serializers.CharField(source="process.status")
+    tier = serializers.CharField(source="tier_key")
+    mtpd_hours = serializers.IntegerField(source="process.mtpd_hours", allow_null=True)
+    suggested_mtpd_hours = serializers.IntegerField(source="suggested", allow_null=True)
+    rto_hours = serializers.IntegerField(source="process.rto_hours", allow_null=True)
+    rpo_hours = serializers.IntegerField(source="process.rpo_hours", allow_null=True)
+    gaps = serializers.SerializerMethodField()
+
+    def get_gaps(self, obj: Any) -> list[dict[str, str]]:
+        return [{"severity": g.severity, "text": g.text} for g in obj.gaps]

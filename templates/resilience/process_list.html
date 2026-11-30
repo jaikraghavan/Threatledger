@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Business impact analysis{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div><h1 class="text-2xl font-semibold">Business impact analysis</h1><p class="text-sm text-slate-500">Critical processes, how long they can be down, and whether what they depend on can recover in time.</p></div>
+  {% if can_manage %}<a class="btn btn-primary" href="{% url 'resilience:create' %}">New process</a>{% endif %}
+</div>
+<form method="get" class="mb-3 flex flex-wrap items-center gap-2 text-sm"><label class="sr-only" for="f-tier">Tier</label>
+  <select id="f-tier" name="tier" class="field w-auto"><option value="">All tiers</option><option value="critical"{% if tier == "critical" %} selected{% endif %}>Critical (≤ 4 h)</option><option value="high"{% if tier == "high" %} selected{% endif %}>High (≤ 1 day)</option><option value="medium"{% if tier == "medium" %} selected{% endif %}>Medium (≤ 3 days)</option><option value="low"{% if tier == "low" %} selected{% endif %}>Low</option><option value="unrated"{% if tier == "unrated" %} selected{% endif %}>Not rated</option></select>
+  <label class="inline-flex items-center gap-1"><input type="checkbox" name="gaps" value="1" class="rounded border-slate-300"{% if gaps_only %} checked{% endif %}> Only with gaps</label>
+  <button class="btn btn-secondary" type="submit">Filter</button></form>
+<div class="card overflow-x-auto"><table class="data-table">
+  <thead><tr><th scope="col">Process</th><th scope="col">Tier</th><th scope="col">MTPD</th><th scope="col">RTO</th><th scope="col">RPO</th><th scope="col">Last exercise</th><th scope="col">Gaps</th></tr></thead>
+  <tbody class="divide-y divide-slate-100">{% for a in results %}<tr>
+    <td><a class="font-mono text-xs text-brand-700 hover:underline" href="{% url 'resilience:detail' a.process.ref %}">{{ a.process.ref }}</a> <span class="font-medium">{{ a.process.name }}</span><div class="text-xs text-slate-500">{{ a.process.owner|default:"no owner" }}</div></td>
+    <td>{% include "resilience/_tier.html" %}</td>
+    <td class="whitespace-nowrap">{% if a.process.mtpd_hours is not None %}{{ a.process.mtpd_hours }} h{% else %}—{% endif %}{% if a.suggested is not None and a.suggested != a.process.mtpd_hours %}<div class="text-xs text-slate-500">impacts suggest {{ a.suggested }} h</div>{% endif %}</td>
+    <td class="whitespace-nowrap">{% if a.process.rto_hours is not None %}{{ a.process.rto_hours }} h{% else %}—{% endif %}</td>
+    <td class="whitespace-nowrap">{% if a.process.rpo_hours is not None %}{{ a.process.rpo_hours }} h{% else %}—{% endif %}</td>
+    <td class="whitespace-nowrap text-xs">{{ a.process.last_exercised_on|date:"Y-m-d"|default:"never" }}{% if a.process.last_exercise_result %} · {{ a.process.get_last_exercise_result_display|lower }}{% endif %}</td>
+    <td class="text-xs">{% if a.gaps %}<span class="badge bg-amber-100 text-amber-800">{{ a.gaps|length }} gap{{ a.gaps|length|pluralize }}</span> <span class="text-slate-600">{{ a.gaps.0.text|truncatechars:70 }}</span>{% else %}<span class="text-green-700">none</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="text-slate-500">No processes match.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

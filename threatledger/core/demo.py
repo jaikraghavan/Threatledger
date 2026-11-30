@@ -40,6 +40,7 @@ class DemoReport:
     vendors: int = 0
     processing: int = 0
     incidents: int = 0
+    processes: int = 0
 
 
 def _days(n: int | None) -> Any:
@@ -158,6 +159,7 @@ def seed_demo(org: Organisation, path: Path = DEMO_FILE) -> DemoReport:
     seed_work(org, data, users, controls, report)
     seed_vendors(org, data, users, assets, report)
     seed_privacy_incidents(org, data, users, controls, report)
+    seed_processes(org, data, users, assets, controls, report)
     take_snapshots(org)
     return report
 
@@ -631,3 +633,63 @@ def seed_privacy_incidents(
         for status in path:
             incident_services.set_status(incident, user=rm, status=status)
         report.incidents += 1
+
+
+def seed_processes(
+    org: Organisation,
+    data: dict[str, Any],
+    users: dict[str, User],
+    assets: dict[str, Any],
+    controls: dict[str, Control],
+    report: DemoReport,
+) -> None:
+    """Phase 12: business processes with impact grids, targets and dependencies."""
+    from threatledger.resilience import services as resilience_services
+    from threatledger.resilience.models import HORIZONS, BusinessProcess
+    from threatledger.vendors.models import Entity
+
+    rm = users["riskmanager"]
+    items = data.get("processes", [])
+    created: dict[str, BusinessProcess] = {}
+    for item in items:  # first pass: processes
+        existing = BusinessProcess.objects.filter(organisation=org, name=item["name"]).first()
+        if existing:
+            created[item["name"]] = existing
+            continue
+        exercised = item.get("exercised_days_ago")
+        p = resilience_services.create_process(
+            user=rm,
+            data={
+                "name": item["name"],
+                "owner": users.get(item.get("owner", ""), rm),
+                "mtpd_hours": item.get("mtpd"),
+                "rto_hours": item.get("rto"),
+                "rpo_hours": item.get("rpo"),
+                "workaround": item.get("workaround", ""),
+                "last_exercised_on": _days(-exercised) if exercised is not None else None,
+                "last_exercise_result": item.get("result", ""),
+            },
+            links={
+                "assets": [assets[a] for a in item.get("assets", []) if a in assets],
+                "vendors": Entity.objects.filter(
+                    organisation=org, name__in=item.get("vendors", [])
+                ),
+                "recovery_controls": [
+                    controls[c] for c in item.get("controls", []) if c in controls
+                ],
+            },
+        )
+        grid = {
+            (cat, key): level
+            for cat, levels in (item.get("impacts") or {}).items()
+            for (key, _, _), level in zip(HORIZONS, levels, strict=False)
+        }
+        resilience_services.set_impacts(p, user=rm, grid=grid)
+        created[item["name"]] = p
+        report.processes += 1
+    for item in items:  # second pass: dependencies between processes
+        upstream = [created[n] for n in item.get("depends_on", []) if n in created]
+        if upstream:
+            resilience_services.update_process(
+                created[item["name"]], user=rm, data={}, links={"depends_on": upstream}
+            )

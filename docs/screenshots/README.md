@@ -30,6 +30,7 @@ an end-to-end check of the UI under the strict Content Security Policy.
 | `vendor.png` | `/vendors/V-0001/` |
 | `incident.png` | `/incidents/INC-0001/` |
 | `privacy.png` | `/privacy/` |
+| `continuity.png` | `/continuity/BP-0001/` |
 
 The script also visits the other audit, campaign, finding, exception and policy pages for the
 console/CSP check without saving screenshots.

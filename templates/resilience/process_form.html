@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if p %}Edit {{ p.ref }}{% else %}New business process{% endif %}{% endblock %}
+{% block content %}
+<nav class="mb-3 text-sm text-slate-500" aria-label="Breadcrumb"><a class="hover:underline" href="{% url 'resilience:list' %}">Business impact analysis</a>{% if p %} / <a class="hover:underline" href="{% url 'resilience:detail' p.ref %}">{{ p.ref }}</a>{% endif %}</nav>
+<h1 class="mb-4 text-2xl font-semibold">{% if p %}Edit {{ p.name }}{% else %}New business process{% endif %}</h1>
+<form method="post" class="card grid max-w-4xl gap-4 p-5 sm:grid-cols-2" novalidate>{% csrf_token %}
+  <div class="sm:col-span-2">{% include "partials/_form_errors.html" %}</div>
+  {% include "partials/_field.html" with field=form.name class="sm:col-span-2" %}
+  {% include "partials/_field.html" with field=form.owner %}{% include "partials/_field.html" with field=form.business_unit %}
+  <div class="grid gap-4 sm:col-span-2 sm:grid-cols-3">{% include "partials/_field.html" with field=form.mtpd_hours %}{% include "partials/_field.html" with field=form.rto_hours %}{% include "partials/_field.html" with field=form.rpo_hours %}</div>
+  {% include "partials/_field.html" with field=form.status %}{% include "partials/_field.html" with field=form.peak_periods %}
+  {% include "partials/_field.html" with field=form.last_exercised_on %}{% include "partials/_field.html" with field=form.last_exercise_result %}
+  {% include "partials/_field.html" with field=form.assets %}{% include "partials/_field.html" with field=form.vendors %}
+  {% include "partials/_field.html" with field=form.depends_on %}{% include "partials/_field.html" with field=form.recovery_controls %}
+  {% include "partials/_field.html" with field=form.description class="sm:col-span-2" %}
+  {% include "partials/_field.html" with field=form.mbco %}{% include "partials/_field.html" with field=form.workaround %}
+  {% include "partials/_field.html" with field=form.recovery_strategy class="sm:col-span-2" %}
+  <div class="flex gap-2 sm:col-span-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-secondary" href="{% if p %}{% url 'resilience:detail' p.ref %}{% else %}{% url 'resilience:list' %}{% endif %}">Cancel</a></div>
+</form>
+{% endblock %}

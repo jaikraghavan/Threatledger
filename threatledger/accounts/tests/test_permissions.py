@@ -67,6 +67,9 @@ EXPECTED = {
     Cap.VIEW_INCIDENTS: {Role.ADMIN, Role.RISK_MANAGER, Role.CONTROL_OWNER, Role.AUDITOR},
     Cap.MANAGE_INCIDENTS: {Role.ADMIN, Role.RISK_MANAGER},
     Cap.REPORT_INCIDENT: set(Role),
+    # Phase 12 business impact analysis
+    Cap.VIEW_RESILIENCE: {Role.ADMIN, Role.RISK_MANAGER, Role.CONTROL_OWNER, Role.AUDITOR},
+    Cap.MANAGE_RESILIENCE: {Role.ADMIN, Role.RISK_MANAGER},
 }
 
 

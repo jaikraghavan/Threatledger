@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load work %}
+{% block title %}{{ p.ref }} {{ p.name }}{% endblock %}
+{% block content %}
+<nav class="mb-3 text-sm text-slate-500" aria-label="Breadcrumb"><a class="hover:underline" href="{% url 'resilience:list' %}">Business impact analysis</a></nav>
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div><div class="font-mono text-sm text-slate-500">{{ p.ref }}{% if p.business_unit %} · {{ p.business_unit }}{% endif %}</div><h1 class="text-2xl font-semibold">{{ p.name }}</h1>
+    <div class="mt-1 flex flex-wrap items-center gap-2 text-sm">{% include "resilience/_tier.html" %}<span class="text-slate-600">{{ p.get_status_display }} · owner {{ p.owner|default:"—" }}</span></div></div>
+  {% if can_manage %}<div class="flex gap-2"><a class="btn btn-secondary" href="{% url 'resilience:impacts' p.ref %}">Assess impacts</a><a class="btn btn-primary" href="{% url 'resilience:edit' p.ref %}">Edit</a></div>{% endif %}
+</div>
+<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="card p-4"><div class="text-xs uppercase tracking-wide text-slate-500">MTPD</div><div class="mt-1 text-2xl font-semibold">{% if p.mtpd_hours is not None %}{{ p.mtpd_hours }} h{% else %}—{% endif %}</div><div class="text-xs text-slate-500">{% if a.suggested is not None %}impacts suggest {{ a.suggested }} h{% else %}no severe impact within a month{% endif %}</div></div>
+  <div class="card p-4"><div class="text-xs uppercase tracking-wide text-slate-500">RTO</div><div class="mt-1 text-2xl font-semibold">{% if p.rto_hours is not None %}{{ p.rto_hours }} h{% else %}—{% endif %}</div><div class="text-xs text-slate-500">recovery time objective</div></div>
+  <div class="card p-4"><div class="text-xs uppercase tracking-wide text-slate-500">RPO</div><div class="mt-1 text-2xl font-semibold">{% if p.rpo_hours is not None %}{{ p.rpo_hours }} h{% else %}—{% endif %}</div><div class="text-xs text-slate-500">acceptable data loss</div></div>
+  <div class="card p-4"><div class="text-xs uppercase tracking-wide text-slate-500">Last exercise</div><div class="mt-1 font-medium">{{ p.last_exercised_on|date:"Y-m-d"|default:"Never" }}</div><div class="text-xs text-slate-500">{{ p.get_last_exercise_result_display|default:"" }}</div></div>
+</div>
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="card p-5" aria-labelledby="gaps-h"><h2 id="gaps-h" class="mb-3 font-semibold">Recovery gaps ({{ a.gaps|length }})</h2>
+      <ul class="space-y-2 text-sm">{% for g in a.gaps %}<li class="flex gap-2"><span class="badge h-fit {% if g.severity == 'high' %}bg-red-100 text-red-800{% else %}bg-amber-100 text-amber-800{% endif %}">{{ g.severity }}</span><span>{{ g.text }}</span></li>{% empty %}<li class="text-green-700">No gaps: dependencies, recovery controls and exercises support the targets.</li>{% endfor %}</ul></section>
+    <section class="card p-5"><h2 class="mb-3 font-semibold">Impact over time</h2>{% include "resilience/_grid.html" with editable=False %}</section>
+    {% if p.description or p.mbco or p.workaround or p.recovery_strategy %}<section class="card p-5"><dl class="space-y-3 text-sm">
+      {% if p.description %}<div><dt class="text-xs text-slate-500">Description</dt><dd class="whitespace-pre-line">{{ p.description }}</dd></div>{% endif %}
+      {% if p.mbco %}<div><dt class="text-xs text-slate-500">Minimum business continuity objective</dt><dd class="whitespace-pre-line">{{ p.mbco }}</dd></div>{% endif %}
+      {% if p.workaround %}<div><dt class="text-xs text-slate-500">Manual workaround</dt><dd class="whitespace-pre-line">{{ p.workaround }}</dd></div>{% endif %}
+      {% if p.recovery_strategy %}<div><dt class="text-xs text-slate-500">Recovery strategy</dt><dd class="whitespace-pre-line">{{ p.recovery_strategy }}</dd></div>{% endif %}
+      {% if p.peak_periods %}<div><dt class="text-xs text-slate-500">Peak periods</dt><dd>{{ p.peak_periods }}</dd></div>{% endif %}</dl></section>{% endif %}
+    {% comments p %}
+  </div>
+  <aside class="space-y-6"><section class="card p-5"><h2 class="mb-3 font-semibold">Dependencies</h2><dl class="space-y-3 text-sm">
+    <div><dt class="text-xs text-slate-500">Upstream processes</dt><dd>{% for d in p.depends_on.all %}<a class="font-mono text-xs text-brand-700 hover:underline" href="{% url 'resilience:detail' d.ref %}">{{ d.ref }}</a> {{ d.name }}{% if d.rto_hours is not None %} <span class="text-xs text-slate-500">RTO {{ d.rto_hours }} h</span>{% endif %}<br>{% empty %}—{% endfor %}</dd></div>
+    <div><dt class="text-xs text-slate-500">Processes that depend on this</dt><dd>{% for d in dependants %}<a class="font-mono text-xs text-brand-700 hover:underline" href="{% url 'resilience:detail' d.ref %}">{{ d.ref }}</a> {{ d.name }}<br>{% empty %}—{% endfor %}</dd></div>
+    <div><dt class="text-xs text-slate-500">Assets</dt><dd>{% for x in p.assets.all %}{{ x.name }} <span class="text-xs text-slate-500">(criticality {{ x.criticality }})</span><br>{% empty %}—{% endfor %}</dd></div>
+    <div><dt class="text-xs text-slate-500">Third parties</dt><dd>{% for v in p.vendors.all %}<a class="text-brand-700 hover:underline" href="{% url 'vendors:detail' v.ref %}">{{ v.name }}</a><br>{% empty %}—{% endfor %}</dd></div>
+    <div><dt class="text-xs text-slate-500">Recovery controls</dt><dd>{% for c in p.recovery_controls.all %}<a class="font-mono text-xs text-brand-700 hover:underline" href="{% url 'controls:detail' c.ref %}">{{ c.ref }}</a> <span class="badge status-{{ c.status }}">{{ c.get_status_display }}</span><br>{% empty %}—{% endfor %}</dd></div>
+  </dl></section></aside>
+</div>
+{% endblock %}

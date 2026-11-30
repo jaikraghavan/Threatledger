@@ -36,6 +36,10 @@ DPDP Act wherever MFA is mapped.
   approved DPIAs; incident handling with a timeline, the ATT&CK techniques, risks, controls, assets
   and vendors involved, and regulatory notification clocks (GDPR 72 h, NIS2 24 h / 72 h / 1 month,
   DORA, DPDP, CERT-In 6 h) that alert before and after each deadline. Anyone can report an incident.
+- **Business impact analysis:** processes with impact over time (six impact types × five
+  horizons), agreed MTPD, RTO and RPO, a suggested MTPD and criticality tier derived from the
+  impacts, and recovery gaps checked against upstream processes, asset criticality, vendors (exit
+  plans, contracts, substitutability), recovery controls and exercise history.
 - **Reporting:** executive dashboard, printable board report and trend charts.
 - **Secure by default:** strict CSP, MFA, account lockout, hashed API tokens, an immutable
   hash-chained audit log, non-root read-only containers. See [SECURITY.md](SECURITY.md).
@@ -56,8 +60,8 @@ images with `make screenshots` (see [docs/screenshots/README.md](docs/screenshot
 | ![Task board](docs/screenshots/task-board.png) | ![Approvals](docs/screenshots/approvals.png) | ![My work](docs/screenshots/my-work.png) |
 | **Third parties** | **Vendor** | **Incident** |
 | ![Third parties](docs/screenshots/third-parties.png) | ![Vendor](docs/screenshots/vendor.png) | ![Incident](docs/screenshots/incident.png) |
-| **Privacy** | | |
-| ![Records of processing](docs/screenshots/privacy.png) | | |
+| **Privacy** | **Business impact analysis** | |
+| ![Records of processing](docs/screenshots/privacy.png) | ![Business process](docs/screenshots/continuity.png) | |
 
 ## Quick start (Docker)
 
@@ -231,7 +235,11 @@ read** and never stored. Daily snapshots exist only to draw trend charts.
    is missed. Link the techniques observed so the next risk review learns from it. Keep records of
    processing current; when screening says a DPIA is expected, write it and have someone else
    approve it.
-12. **Keep it current.** Re-import ATT&CK after each MITRE release; review revoked-technique banners.
+12. **Plan for disruption.** For each critical process, rate the impact of an outage over time,
+   agree the MTPD, RTO and RPO with its owner, and link what it depends on. The gaps list tells you
+   where recovery cannot meet the target (a slower upstream process, an under-rated asset, a vendor
+   you cannot replace, an untested backup) before an incident does.
+13. **Keep it current.** Re-import ATT&CK after each MITRE release; review revoked-technique banners.
    Owners get review reminders and evidence-expiry emails. Automate status updates through the API,
    for example `PATCH /api/v1/controls/CTL-EDR/` from your EDR deployment pipeline.
 
@@ -246,8 +254,8 @@ curl -H "Authorization: Bearer tl_xxxxxxxx_…" https://grc.example.com/api/v1/r
 The API covers risks, controls, techniques with coverage, framework compliance, coverage and
 Navigator layers, audits (with per-requirement results), findings (create and update), exceptions,
 policies, tasks (including completing them, for example from a backup job), vendors with their
-derived posture, incidents with their regulatory deadlines, records of processing, and the audit
-log. The OpenAPI schema is at `/api/v1/schema/` and readable docs at
+derived posture, incidents with their regulatory deadlines, records of processing, business processes with their
+recovery gaps, and the audit log. The OpenAPI schema is at `/api/v1/schema/` and readable docs at
 `/api/v1/docs/`. Tokens act with their owner's role, and every write is audited.
 
 ## Local development

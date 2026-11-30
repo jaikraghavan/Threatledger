@@ -72,6 +72,9 @@ class Cap(StrEnum):
     VIEW_INCIDENTS = "view_incidents"
     MANAGE_INCIDENTS = "manage_incidents"
     REPORT_INCIDENT = "report_incident"  # anyone can report a suspected incident
+    # business impact analysis (Phase 12)
+    VIEW_RESILIENCE = "view_resilience"
+    MANAGE_RESILIENCE = "manage_resilience"
 
 
 _READ_ALL = {
@@ -92,6 +95,7 @@ _READ_SENSITIVE = {
     Cap.VIEW_VENDORS,
     Cap.VIEW_PRIVACY,
     Cap.VIEW_INCIDENTS,
+    Cap.VIEW_RESILIENCE,
 }
 # Auditors judge and report; they never change the controls, risks or policies they audit.
 _EVERYONE = {Cap.REPORT_INCIDENT}
@@ -123,6 +127,7 @@ ROLE_CAPABILITIES: dict[Role, frozenset[Cap]] = {
             Cap.MANAGE_PRIVACY,
             Cap.APPROVE_DPIA,
             Cap.MANAGE_INCIDENTS,
+            Cap.MANAGE_RESILIENCE,
         }
         | _AUDIT_WORK
         | _EVERYONE

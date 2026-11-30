@@ -94,6 +94,9 @@ The design lives in [PLAN.md](PLAN.md). Read it before changing models or scorin
   (Incident, TimelineEntry append-only, Notification filings, DeadlineAlert dedupe). Regulatory
   steps live in `incidents/regimes.py`; deadlines are `aware_at + step.after`, never stored. The
   15-minute job `incidents.tasks.deadline_alerts` is in `core/schedules.py` (`MINUTES`).
+- **BIA (Phase 12)**: `threatledger/resilience` (BusinessProcess, Impact; URL prefix `/continuity/`).
+  `analysis.py` is pure (suggested MTPD = first horizon with any impact ≥ 4; tier from MTPD; gaps);
+  load with `services.analyse(processes)`. Impact grids carry ratings forward and may never decrease.
 - **Ops commands**: `backup`, `verify_backup`, `restore --force`, `seed_demo`, `perf_check --risks 1000`.
   Backups must run outside a DB transaction (tests use `django_db(transaction=True)`).
 - Test helpers for risks/controls/techniques: `threatledger/risks/tests/helpers.py`.

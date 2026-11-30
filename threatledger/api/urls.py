@@ -18,6 +18,7 @@ router.register("tasks", views.TaskViewSet, basename="task")
 router.register("vendors", views.VendorViewSet, basename="vendor")
 router.register("incidents", views.IncidentViewSet, basename="incident")
 router.register("processing", views.ProcessingViewSet, basename="processing")
+router.register("processes", views.ProcessViewSet, basename="process")
 
 urlpatterns = [
     path("me/", views.MeView.as_view(), name="me"),

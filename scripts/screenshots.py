@@ -38,6 +38,7 @@ PAGES = [
     ("vendor", "/vendors/V-0001/"),
     ("incident", "/incidents/INC-0001/"),
     ("privacy", "/privacy/"),
+    ("continuity", "/continuity/BP-0001/"),
 ]
 # Visited for the console/CSP check only (no screenshot).
 CHECK_ONLY = [
@@ -67,6 +68,9 @@ CHECK_ONLY = [
     "/privacy/PA-0002/",
     "/privacy/PA-0001/edit/",
     "/privacy/dpia/DPIA-0001/",
+    "/continuity/",
+    "/continuity/BP-0001/impacts/",
+    "/continuity/BP-0004/edit/",
 ]
 
 

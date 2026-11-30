@@ -25,6 +25,7 @@ def test_home_renders_role_navigation(client_for):
         "Third parties",
         "Incidents",
         "Privacy",
+        "Continuity (BIA)",
         "ATT&CK coverage",
         "Techniques",
         "Threat groups",

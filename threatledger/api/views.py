@@ -43,6 +43,7 @@ from threatledger.policies import services as policy_services
 from threatledger.policies.models import Policy
 from threatledger.privacy import services as privacy_services
 from threatledger.privacy.models import Processing
+from threatledger.resilience import services as resilience_services
 from threatledger.risks import services as risk_services
 from threatledger.risks.models import Risk, RiskMatrix
 from threatledger.vendors import services as vendor_services
@@ -60,6 +61,7 @@ from .serializers import (
     LinkTechniqueSerializer,
     PolicySerializer,
     ProcessingSerializer,
+    ProcessSerializer,
     RiskSerializer,
     TaskSerializer,
     TechniqueSerializer,
@@ -676,3 +678,23 @@ class ProcessingViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
         if getattr(self, "swagger_fake_view", False):
             return Processing.objects.none()
         return privacy_services.visible_processing(self.request.user).order_by("ref")
+
+
+# ----------------------------------------------------------------------------- Phase 12
+@extend_schema(parameters=[OpenApiParameter("ref", OpenApiTypes.STR, OpenApiParameter.PATH)])
+class ProcessViewSet(viewsets.ViewSet):
+    """Business processes with derived tier, suggested MTPD and recovery gaps."""
+
+    tl_access = Cap.VIEW_RESILIENCE
+    serializer_class = ProcessSerializer
+    lookup_field = "ref"
+
+    @extend_schema(responses={200: ProcessSerializer(many=True)})
+    def list(self, request: Request) -> Response:
+        processes = list(resilience_services.visible_processes(request.user).order_by("ref"))
+        return Response(ProcessSerializer(resilience_services.analyse(processes), many=True).data)
+
+    @extend_schema(responses={200: ProcessSerializer})
+    def retrieve(self, request: Request, ref: str | None = None) -> Response:
+        p = get_object_or_404(resilience_services.visible_processes(request.user), ref__iexact=ref)
+        return Response(ProcessSerializer(resilience_services.analyse([p])[0]).data)

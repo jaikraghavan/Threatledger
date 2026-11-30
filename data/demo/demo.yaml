@@ -808,3 +808,43 @@ incidents:
     lessons: Added lookalike-domain detection; phishing simulation scheduled.
     techniques: [T1566]
     controls: [CTL-EMAIL]
+
+# Phase 12 business impact analysis.
+processes:
+  - name: Order fulfilment and dispatch
+    owner: riskmanager
+    mtpd: 24
+    rto: 8
+    rpo: 1
+    assets: [Warehouse management system, Customer database (PostgreSQL), Kubernetes cluster (prod)]
+    vendors: [Nimbus Cloud Services, Kestrel Logistics Software]
+    controls: [CTL-BACKUP]
+    exercised_days_ago: 120
+    result: passed
+    depends_on: [Payments and refunds]
+    impacts: {operational: [3, 4, 5, 5, 5], customer: [2, 4, 5, 5, 5], financial: [2, 3, 4, 5, 5], reputational: [1, 2, 3, 4, 5]}
+    workaround: Paper pick lists from the last nightly export; manual courier booking.
+  - name: Payments and refunds
+    owner: riskmanager
+    mtpd: 24
+    rto: 12
+    rpo: 0
+    assets: [Payments gateway integration, ERP (finance & procurement)]
+    vendors: [Ledgerline Payments]
+    controls: [CTL-BACKUP]
+    impacts: {financial: [3, 4, 5, 5, 5], legal: [1, 2, 3, 4, 4], customer: [2, 3, 4, 5, 5]}
+  - name: Customer support
+    owner: controlowner
+    mtpd: 72
+    rto: 24
+    rpo: 24
+    assets: [Customer support ticketing, CRM]
+    vendors: [Brightdesk Support]
+    impacts: {customer: [1, 2, 4, 4, 5], reputational: [1, 2, 3, 4, 4]}
+  - name: Payroll
+    owner: riskmanager
+    mtpd: 168
+    rto: 72
+    rpo: 24
+    assets: [HR & payroll platform]
+    impacts: {legal: [0, 1, 2, 3, 4], operational: [0, 1, 1, 2, 3]}

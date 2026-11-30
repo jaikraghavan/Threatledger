@@ -575,7 +575,7 @@ Each phase is one release with the same rules as Phases 1–7: tests and linters
 - *Incidents:* timeline, evidence, affected assets/techniques, and regulatory clocks with reminders:
   NIS2 24h/72h/1-month, GDPR 72h, DORA, DPDP, CERT-In 6h.
 
-**Phase 12: Business impact analysis & resilience**
+**Phase 12: Business impact analysis & resilience** ✅ done
 - Business processes with impact over time and MTPD/RTO/RPO.
 - Dependencies on assets and vendors.
 - Links to risks and the action plan.

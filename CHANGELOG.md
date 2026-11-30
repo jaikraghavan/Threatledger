@@ -51,6 +51,12 @@ All notable changes to this project are documented here. The format follows
   lessons learned. Regulatory clocks for GDPR, DPDP, NIS2, DORA and CERT-In are derived from the
   awareness time, recorded as filed or not required (with justification), checked before closure,
   and alerted every 15 minutes when due within 2 hours or missed. Incidents and processing APIs.
+- **Business impact analysis:** business processes with owner, unit, MTPD/RTO/RPO (RTO ≤ MTPD
+  enforced), minimum continuity objective, workaround and recovery strategy; an impact grid
+  (financial, operational, customers, legal, reputational, safety × 4 h to 1 month) that cannot
+  decrease over time; a derived suggested MTPD and tier; recovery-gap checks against upstream
+  processes (cycles refused), asset criticality, vendors, recovery controls and exercises;
+  processes API.
 - **DORA register of information** export (indicative Excel workbook: B_01.01, B_02.01, B_02.02,
   B_05.01, B_06.01).
 - Dashboard governance KPIs; findings, exceptions and policies on control and requirement pages;

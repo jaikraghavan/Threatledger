@@ -23,6 +23,7 @@ NAV_ITEMS: list[tuple[str, str, Cap, str]] = [
     ("Third parties", "vendors:list", Cap.VIEW_VENDORS, "building"),
     ("Incidents", "incidents:list", Cap.REPORT_INCIDENT, "siren"),
     ("Privacy", "privacy:list", Cap.VIEW_PRIVACY, "lock"),
+    ("Continuity (BIA)", "resilience:list", Cap.VIEW_RESILIENCE, "lifebuoy"),
     ("ATT&CK coverage", "coverage:matrix", Cap.VIEW_ATTACK, "grid"),
     ("Techniques", "attack:technique_list", Cap.VIEW_ATTACK, "grid"),
     ("Threat groups", "attack:group_list", Cap.VIEW_ATTACK, "users"),
